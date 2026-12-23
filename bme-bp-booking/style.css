@@ -233,6 +233,17 @@ textarea{resize:vertical;min-height:76px;height:84px;max-height:220px;padding-bl
 .plan-title{justify-content:space-between;gap:8px}
 .plan-title h3{font-size:16px;overflow-wrap:anywhere}
 .plan-title span{font-size:12px;color:#6a7a94;flex:none}
+.plan-author{margin-top:6px;color:#526887;font-size:13px;overflow-wrap:anywhere}
+.plan-info{overflow-wrap:anywhere}
+.plan-info b{font-size:16px}
+.alias-fields{display:grid;gap:14px}
+.alias-fields .warn:empty{display:none}
+.plan-empty{padding:clamp(60px,17vh,180px) 15px;line-height:1.9}
+.plan-empty h3{color:var(--navy);font-size:18px;margin-bottom:6px}
+#presets{text-overflow:ellipsis}
+.picker .controls:has(#plan-author){gap:12px}
+.picker .controls:has(#plan-author) .field{gap:4px}
+.picker .controls:has(#plan-author) #chips{max-height:144px}
 .preview{width:100%;margin:20px auto}
 .preview .scalp{max-width:290px;transition:transform .2s}
 .preview:hover .scalp{transform:scale(1.025)}
@@ -292,7 +303,8 @@ nav{margin-left:clamp(38px,5.1vw,114px)}
  :root{--top:74px;--hour:61px;--headers:51px;--pad:16px;--time:59px;--bottom:calc(58px + env(safe-area-inset-bottom))}
  .top{padding-right:8px}.help{padding:6px;font-size:12px}
  nav{position:fixed;bottom:0;inset-inline:0;height:var(--bottom);padding-bottom:env(safe-area-inset-bottom);background:#fff;margin:0;border-top:1px solid var(--line);gap:0}
- nav button{flex:1;font-size:14px}
+ nav button{flex:1;font-size:14px;white-space:nowrap}
+ nav button[data-key="plans"]{flex:1.25}
  nav button[aria-current]:after{top:0;bottom:auto;inset-inline:24%;height:2px}
  .identity{padding-left:12px;gap:7px}
  .identity h1{font-size:16px}.identity h1:lang(en){font-size:15px}

@@ -45,16 +45,10 @@ function now() {
 }
 const uid = () => 'r'+secureId(16);
 const spots = window.EEG_POSITIONS;
-// 切换设备时需同步核对服务端导联数、预设排布与实物帽孔。
+// 切换设备时需同步核对服务端导联数与实物帽孔。
 const channelCount = 16;
 const usable = sites => Array.isArray(sites) && sites.length===channelCount && new Set(sites).size===channelCount &&
  sites.every(n=>spots.some(([point])=>point===n));
-const standard = [
- ['运动区覆盖','FC3 FC1 FC2 FC4 C5 C3 C1 Cz C2 C4 C6 CP3 CP1 CPz CP2 CP4'],
- ['全头分布',channelCount===16?'Fp1 Fp2 F3 F4 C3 Cz C4 T7 T8 P3 Pz P4 O1 O2 Fz Oz':'Fp1 Fp2 F7 F3 Fz F4 F8 FC5 FC1 FC2 FC6 T7 C3 Cz C4 T8 CP5 CP1 CP2 CP6 P7 P3 Pz P4 P8 PO9 O1 Oz O2 PO10 AFz CPz'],
- ['枕顶区覆盖','P7 P5 P3 P1 Pz P2 P4 P6 P8 PO7 PO3 POz PO4 PO8 O1 O2'],
- ['额中央区覆盖',channelCount===16?'Fp1 Fp2 AF3 AF4 F7 F3 Fz F4 F8 FC3 FCz FC4 C3 Cz C4 CPz':'Fp1 Fp2 AF7 AF3 AFz AF4 AF8 F7 F5 F3 F1 Fz F2 F4 F6 F8 FT7 FC5 FC3 FC1 FCz FC2 FC4 FC6 FT8 C5 C3 C1 Cz C2 C4 C6']
-].map(([name,s],i)=>({id:'p'+i,name,sites:s.split(' '),builtin:true}));
 const colors = [
  ['#3976ed','#e6efff','#1e54b6'],['#8a60df','#f0eaff','#7044bc'],['#10a58c','#dcf6ef','#087969'],['#ec9136','#fff0de','#ac5d13'],
  ['#e65f94','#ffe9f2','#a93064'],['#3a99cd','#e3f6fd','#176387'],
@@ -110,6 +104,7 @@ function acceptState(state){
  if(focus!=null && $('#query')){$('#query').focus();$('#query').setSelectionRange(focus,focus);}
  const form=$('#booking');
  if(form)form.dispatchEvent(new Event('input'));
+ refreshPlanOptions();
 }
 async function request(change){
  const owner=browserKey();
@@ -180,7 +175,9 @@ const entries=()=>db.items;
 const groupNames=()=>Array.from(new Set(db.items.map(e=>e.group))).sort((a,b)=>a.localeCompare(b,'zh-CN'));
 const visible=()=>entries().filter(e=>!hidden.has(e.person));
 let applicants=[];
-const allPlans=()=>[...db.plans,...standard].filter(p=>usable(p.sites));
+const allPlans=()=>db.plans.filter(p=>usable(p.sites));
+const authorOf=p=>p.author?.trim()||'未署名';
+const planLabel=p=>p.name+' · '+authorOf(p);
 const findEntry=id=>entries().find(r=>r.id===id);
 const findPlan=id=>allPlans().find(r=>r.id===id);
 function paint(person) {
@@ -351,6 +348,7 @@ function help(){
  <b>调整时间</b><p>拖动时间条两端修改起止时间，拖动中间可以整体移动。可直接输入精确时间，结束时间 00:00 表示当天午夜。</p>
  <b>设备交接</b><p>与前后预约相隔 30 分钟以内时，会提醒你确认交接时间。重叠时请重新选时。</p>
  <b>选择电极</b><p>点击头皮图选满 ${channelCount} 个位置，或套用已有方案后调整。点位图参考 MNE 的扩展 10-10 布局，密集处略作调整。使用前请核对实际帽孔。</p>
+ <b>可复用电极方案</b><p>在方案页新建，或在预约选点后点击「存为方案」。保存时填写方案名称和作者姓名，其他人可查看、复用和另存。修改方案不会改变已提交的预约。</p>
  <b>修改与取消</b><p>请使用提交时的设备和浏览器编辑或取消预约。清除网站数据、更换浏览器或退出无痕窗口后，原有编辑权限会丢失。筛选隐藏的预约仍占用相应时段。</p>
  </div>`, '<button class="primary" data-act="close">知道了</button>','compact');
 }
@@ -776,7 +774,7 @@ function choose({mode='book',plan=null,sites=[]}={}) {
  const initial=plan?plan.sites:sites;
  picker={mode,plan,sites:[...initial],size:channelCount,past:[]};
  const preview=mode==='inspect';
- const panel=modal(preview?'电极排布详情':mode==='plan'?(plan?'编辑电极方案':'新建电极方案'):'选择电极排布',`
+ const panel=modal(preview?(plan?'方案详情':'电极排布详情'):mode==='plan'?(plan?'编辑可复用电极方案':'新建可复用电极方案'):'选择电极排布',`
  <div class="chooser">
  <div class="diagram">
    <div class="diagram-top"><b>10-10 电极图</b> <span>俯视 · 鼻尖朝上</span>${iconButton('zoom','zoom','放大或缩小电极图')}</div>
@@ -784,16 +782,32 @@ function choose({mode='book',plan=null,sites=[]}={}) {
    <p class="note">位置为示意，实际可用孔位请以实验室的脑电帽为准。</p>
  </div>
  <div class="controls">
- ${mode==='plan'?`<label class="field">方案名称<input id="plan-name" maxlength="30" value="${html(plan?.name)}" placeholder="输入名称" autofocus></label>`:''}
-  ${preview?'':`<label class="field">快速套用方案<select id="presets"><option value="">选择方案</option>${allPlans().map(p=>`<option value="${p.id}">${html(p.name)}</option>`).join('')}</select></label>`}
+ ${mode==='plan'?planFields('plan-name','plan-author',plan?.name,plan?.author):''}
+ ${preview && plan?`<div class="plan-info"><b>${html(plan.name)}</b><p class="plan-author">作者　${html(authorOf(plan))}</p></div>`:''}
+ ${preview?'':'<label class="field" id="plan-selector" hidden>快速套用方案<select id="presets"></select></label>'}
  <div class="picked"><div><b id="selected"></b>${preview?'':`<button class="link" data-act="undo">撤销</button><button class="link" data-act="clear">清空</button>`}</div>
  <div class="progress"><i></i></div><div id="chips"></div></div>
  <div id="pick-note" class="note" role="status"></div></div></div>`,
  preview?'<button class="primary" data-act="close">关闭</button>':`${mode==='book'?`<button class="link push" data-act="save-as">存为方案</button>`:''}${cancel}<button class="primary" data-act="confirm-sites">${mode==='book'?'确认排布':'保存方案'}</button>`,'picker');
  picker.dlg=panel;
  const select=panel.querySelector('#presets');
- if(select)select.onchange=()=>{const p=findPlan(select.value);if(p)changeSites(p.sites);select.value='';};
+ if(select){
+   refreshPlanOptions();
+   select.onchange=()=>{const p=findPlan(select.value);if(p)changeSites(p.sites);select.value='';};
+ }
  redrawPoints();
+}
+function planFields(nameId,authorId,name='',author=''){
+ return `<label class="field">方案名称<input id="${nameId}" maxlength="30" required value="${html(name)}" placeholder="填写方案名称" autofocus></label>
+ <label class="field">作者姓名<input id="${authorId}" maxlength="26" required value="${html(author)}" placeholder="填写方案作者姓名" autocomplete="off"></label>`;
+}
+function refreshPlanOptions(){
+ const select=$('#presets');
+ if(!select)return;
+ const available=allPlans();
+ select.replaceChildren(new Option('选择方案',''),...available.map(p=>new Option(planLabel(p),p.id)));
+ select.disabled=available.length===0;
+ $('#plan-selector').hidden=select.disabled;
 }
 function changeSites(next){
  const p=picker;
@@ -817,7 +831,7 @@ function redrawPoints(){
  $('#selected').textContent=mode==='inspect'?'电极位置':`已选 ${sites.length} / ${size}`;
  $('.progress').hidden=mode==='inspect';
  $('.progress i').style.width=Math.min(sites.length/size*100,100)+'%';
- $('#chips').innerHTML=sites.length?sites.map(n=>mode==='inspect'?`<span>${n}</span>`:`<button data-act="unpick" data-key="${n}" aria-label="取消 ${n}">${n} ×</button>`).join(''):'<small>点击图中的电极，或套用已有方案。</small>';
+ $('#chips').innerHTML=sites.length?sites.map(n=>mode==='inspect'?`<span>${n}</span>`:`<button data-act="unpick" data-key="${n}" aria-label="取消 ${n}">${n} ×</button>`).join(''):'<small>点击头皮图选择电极，再次点击可取消。</small>';
  const note=$('#pick-note');
  note.classList.remove('warn');
  note.textContent='仅保存位置，不指定导线顺序。';
@@ -827,24 +841,27 @@ function redrawPoints(){
    dlg.querySelector('[data-act=clear]').disabled=!sites.length;
  }
 }
-async function savePlan(name,id){
- const value=name.trim();
- if(!value)return '请先输入方案名称。';
+async function savePlan(nameInput,authorInput,id){
+ const value=nameInput.value.trim(),author=authorInput.value.trim();
+ if(!value){nameInput.focus();return '请先填写方案名称。';}
+ if(!author){authorInput.focus();return '请填写作者姓名。';}
  if(id && JSON.stringify(findPlan(id))!==JSON.stringify(picker.plan))return '该方案已在其他设备变更，请关闭后重新查看。';
  if(allPlans().some(p=>p.name===value && p.id!==id))return '该名称已使用，请换一个名称。';
- const plan={name:value,id:id||uid(),sites:[...picker.sites]};
+ const plan={name:value,author,id:id||uid(),sites:[...picker.sites]};
  return await changeServer('plan',plan.id,plan)?'':'方案未保存，请核对后重试。';
 }
 function saveAs(){
- const d=modal('存为电极方案',`<label class="field">方案名称<input id="plan-alias" maxlength="30" placeholder="例如，课题组常用排布" autofocus></label><div class="warn" role="alert"></div>`,cancel+'<button class="primary" id="save-alias">保存</button>','compact');
- const input=d.querySelector('input');
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#save-alias').click();};
+ const person=$('#booking [name=person]')?.value.trim()||'';
+ const d=modal('存为可复用电极方案',`<div class="alias-fields">${planFields('plan-alias','alias-author','',person)}<p class="note">保存后，其他人可以看到作者姓名并复用该方案。</p><div class="warn" role="alert"></div></div>`,cancel+'<button class="primary" id="save-alias">保存</button>','compact');
+ const input=d.querySelector('#plan-alias'),author=d.querySelector('#alias-author');
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)author.focus();};
+ author.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#save-alias').click();};
  $('#save-alias').onclick=async ()=>{
-  const err=await savePlan(input.value);
+  const err=await savePlan(input,author);
   if(err){d.querySelector('.warn').textContent=err;return;}
   d.close();
-  const p=db.plans[0];$('#presets').add(new Option(p.name,p.id),1);
-  $('#pick-note').textContent='已保存，可在「电极方案」中查看。';
+  refreshPlanOptions();
+  $('#pick-note').textContent='已保存，可在「可复用电极方案」中查看。';
   if(page==='plans')plans();
  };
 }
@@ -876,10 +893,12 @@ function download(){
 }
 function plans(){
  $('#main').className='other';
- $('#main').innerHTML=`<div class="bar"><h2>电极方案</h2><button class="btn" data-act="make-plan">新建方案</button></div>
- <p class="intro">在 10-10 点位图上选取 ${channelCount} 个位置，使用前请核对实际帽孔。</p>
- <div class="plans">${allPlans().map(p=>`<article>
- <div class="plan-title"><h3>${html(p.name)}</h3><span>${p.builtin?'预设':mine(p.id)?'我的方案':'共享方案'}</span></div>
+ const list=allPlans();
+ $('#main').innerHTML=`<div class="bar"><h2>可复用电极方案</h2><button class="btn" data-act="make-plan">新建方案</button></div>
+ ${list.length?`<p class="intro">在 10-10 点位图上选取 ${channelCount} 个位置，使用前请核对实际帽孔。</p>`:'<div class="empty plan-empty"><h3>还没有保存的方案</h3><p>点击「新建方案」，或在预约时选好电极后点击「存为方案」。</p></div>'}
+ <div class="plans">${list.map(p=>`<article>
+ <div class="plan-title"><h3>${html(p.name)}</h3><span>${mine(p.id)?'我的方案':'共享方案'}</span></div>
+ <p class="plan-author">作者　${html(authorOf(p))}</p>
  <button class="preview" data-act="plan-preview" data-key="${p.id}" aria-label="查看${html(p.name)}">${mapSvg(p.sites,false,true)}</button>
  <div>${!mine(p.id)?'':iconButton('trash','drop-plan','删除方案',p.id)}<button class="link" data-act="plan-edit" data-key="${p.id}">${!mine(p.id)?'基于此新建':'编辑方案'}</button>
  <button class="btn" data-act="use" data-key="${p.id}">使用此方案</button></div>
@@ -934,14 +953,14 @@ document.addEventListener('click',async ev=>{
    if(picker.mode==='book'){
      draft.sites=[...picker.sites];updatePick();$('#form-error').hidden=true;
    }else{
-     const err=await savePlan($('#plan-name').value,picker.plan?.id);
-     if(err){$('#pick-note').textContent=err;$('#pick-note').classList.add('warn');$('#plan-name').focus();return;}
-     plans();toast('电极方案已保存');
+     const err=await savePlan($('#plan-name'),$('#plan-author'),picker.plan?.id);
+     if(err){$('#pick-note').textContent=err;$('#pick-note').classList.add('warn');return;}
+     plans();toast('可复用电极方案已保存');
    }
    dlg.close();break;
  case 'download':download();break;
  case 'make-plan':choose({mode:'plan'});break;
- case 'plan-preview':choose({mode:'inspect',sites:findPlan(k).sites});break;
+ case 'plan-preview':choose({mode:'inspect',plan:findPlan(k)});break;
  case 'plan-edit':{
    const p=findPlan(k);choose({mode:'plan',plan:mine(p.id)?p:null,sites:p.sites});break;
  }
