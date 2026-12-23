@@ -348,7 +348,7 @@ function help(){
  <b>调整时间</b><p>拖动时间条两端修改起止时间，拖动中间可以整体移动。可直接输入精确时间，结束时间 00:00 表示当天午夜。</p>
  <b>设备交接</b><p>与前后预约相隔 30 分钟以内时，会提醒你确认交接时间。重叠时请重新选时。</p>
  <b>选择电极</b><p>点击头皮图选满 ${channelCount} 个位置，或套用已有方案后调整。点位图参考 MNE 的扩展 10-10 布局，密集处略作调整。使用前请核对实际帽孔。</p>
- <b>可复用电极方案</b><p>在方案页新建，或在预约选点后点击「存为方案」。保存时填写方案名称和作者姓名，其他人可查看、复用和另存。修改方案不会改变已提交的预约。</p>
+ <b>可复用电极方案</b><p>在方案页新建，或在预约选点后点击「存为方案」。保存时填写方案名称，作者姓名选填，其他人可查看、复用和另存。修改方案不会改变已提交的预约。</p>
  <b>修改与取消</b><p>请使用提交时的设备和浏览器编辑或取消预约。清除网站数据、更换浏览器或退出无痕窗口后，原有编辑权限会丢失。筛选隐藏的预约仍占用相应时段。</p>
  </div>`, '<button class="primary" data-act="close">知道了</button>','compact');
 }
@@ -799,7 +799,7 @@ function choose({mode='book',plan=null,sites=[]}={}) {
 }
 function planFields(nameId,authorId,name='',author=''){
  return `<label class="field">方案名称<input id="${nameId}" maxlength="30" required value="${html(name)}" placeholder="填写方案名称" autofocus></label>
- <label class="field">作者姓名<input id="${authorId}" maxlength="26" required value="${html(author)}" placeholder="填写方案作者姓名" autocomplete="off"></label>`;
+ <label class="field"><span>作者姓名 <small>选填</small></span><input id="${authorId}" maxlength="26" value="${html(author)}" placeholder="留空显示为未署名" autocomplete="off"></label>`;
 }
 function refreshPlanOptions(){
  const select=$('#presets');
@@ -844,17 +844,15 @@ function redrawPoints(){
 async function savePlan(nameInput,authorInput,id){
  const value=nameInput.value.trim(),author=authorInput.value.trim();
  if(!value){nameInput.focus();return '请先填写方案名称。';}
- if(!author){authorInput.focus();return '请填写作者姓名。';}
  if(id && JSON.stringify(findPlan(id))!==JSON.stringify(picker.plan))return '该方案已在其他设备变更，请关闭后重新查看。';
  if(allPlans().some(p=>p.name===value && p.id!==id))return '该名称已使用，请换一个名称。';
  const plan={name:value,author,id:id||uid(),sites:[...picker.sites]};
  return await changeServer('plan',plan.id,plan)?'':'方案未保存，请核对后重试。';
 }
 function saveAs(){
- const person=$('#booking [name=person]')?.value.trim()||'';
- const d=modal('存为可复用电极方案',`<div class="alias-fields">${planFields('plan-alias','alias-author','',person)}<p class="note">保存后，其他人可以看到作者姓名并复用该方案。</p><div class="warn" role="alert"></div></div>`,cancel+'<button class="primary" id="save-alias">保存</button>','compact');
+ const d=modal('存为可复用电极方案',`<div class="alias-fields">${planFields('plan-alias','alias-author')}<p class="note">其他人可复用该方案。填写的作者姓名将公开显示。</p><div class="warn" role="alert"></div></div>`,cancel+'<button class="primary" id="save-alias">保存</button>','compact');
  const input=d.querySelector('#plan-alias'),author=d.querySelector('#alias-author');
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)author.focus();};
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#save-alias').click();};
  author.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#save-alias').click();};
  $('#save-alias').onclick=async ()=>{
   const err=await savePlan(input,author);
