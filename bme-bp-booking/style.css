@@ -129,7 +129,9 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.4}
 .mcell.outside{background:#fafbfd}
 .outside .daynum{color:#a7b2c4}
 .daynum{font-size:14px;height:27px;width:27px}
-.month-event{font-size:12px;line-height:23px;padding:0 6px;display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:5px;color:var(--ink);background:var(--wash);margin-top:3px}
+.month-event time{flex:none}
+.month-event b{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.month-event{font-size:12px;line-height:23px;padding:0 6px;display:flex;gap:4px;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:5px;color:var(--ink);background:var(--wash);margin-top:3px}
 .mcell>span{font-size:11px;color:var(--sub)}
 /* Dialogs and reservation editor */
 dialog{color:var(--navy);border:0;border-radius:17px;width:min(580px,94vw);max-width:94vw;max-height:92vh;max-height:92dvh;margin:auto;box-shadow:0 22px 100px #0b214334;overflow:hidden}
@@ -325,7 +327,7 @@ nav{margin-left:clamp(38px,5.1vw,114px)}
  .day-head b{font-size:16px;width:29px;height:29px;line-height:29px}
  .entry{padding-inline:14px}
  .week .entry{padding-inline:6px}
- .month-event{padding:3px 1px;font-size:clamp(10px,2.9vw,12px);line-height:1.25;width:calc(100% - 3px);margin:3px auto 0;text-align:center;border-radius:4px}
+ .month-event{display:block;padding:3px 2px;font-size:clamp(10px,2.9vw,12px);line-height:1.25;width:calc(100% - 3px);margin:3px auto 0;text-align:left;border-radius:4px}
  .month-event time,.month-event b{display:block;overflow:hidden;text-overflow:ellipsis}
  .month-event time{font-size:10px}
  .months{grid-template-rows:repeat(var(--weeks),minmax(79px,1fr));min-height:calc(100% - 41px)}
