@@ -1,53 +1,51 @@
----
-layout: default
-title: Gangfeng
----
-
-<div class="home" id="home">
-
-	<body>
-		<h2>Hi, there!</h2>
-		<p>
-			I'm Gangfeng Hu, a junior Computer Science student at ShanghaiTech University, 
-			currently an exchange student at UC Berkeley. I joined IDEA Lab in my 
-			sophomore year under the supervision of Prof. Dinggang Shen. My interests 
-			include brain cognition, algorithms, machine learning, and deep learning.
-		</p>
-	</body>
-
-    <!-- <h1 class="pageTitle">Recent Posts</h1> 
-    <div class="posts noList">
-        {%- if paginator.posts.size > 0 -%}
-            {%- for post in paginator.posts -%}
-            <article>
-                <span class="date">{{ post.date | date: '%B %d, %Y' }}</span>
-                <h3>
-                    <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-                </h3>
-                <p>
-                    {%- if post.description -%}{{ post.description }}{%- else -%}{{ post.excerpt | strip_html }}{%- endif -%}
-                </p>
-            </article>
-            {%- endfor -%}
-        {%- else -%}
-            <p class="under-construction">Under Construction: Content is being updated. Please check back later.</p>
-        {%- endif -%}
-    </div> -->
-    <!-- Pagination links -->
-    <!-- <div class="pagination">
-        {%- if paginator.previous_page -%}
-        <a
-            href="{{ paginator.previous_page_path | relative_url }}"
-            class="previous button__outline"
-            >Newer Posts</a>
-        >
-        {%- endif -%}
-        {%- if paginator.next_page -%}
-        <a href="/posts" class="next button__outline"
-            >Older Posts</a>
-        >
-        {%- endif -%}
-    </div> --> 
-</div>
-
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gangfeng Hu · Under Construction</title>
+  <meta name="description" content="Gangfeng Hu’s personal website is under construction.">
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #faf9f5;
+      color: #202321;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      text-align: center;
+    }
+    main { padding: 36px 20px; }
+    svg { display: block; width: 118px; margin: 0 auto 34px; }
+    .name { font-size: 14px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 16px 0; font-size: clamp(2rem, 7.6vw, 4.5rem); line-height: 1.1; letter-spacing: -.055em; }
+    p { margin: 0; }
+    .note { color: #60635e; font-size: clamp(1rem, 2vw, 1.15rem); line-height: 1.65; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg aria-hidden="true" viewBox="0 0 120 86" fill="none">
+      <defs>
+        <pattern id="stripes" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)">
+          <rect width="28" height="28" fill="#fffdf7"/>
+          <rect width="14" height="28" fill="#ffad32"/>
+        </pattern>
+      </defs>
+      <g stroke="#202321" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 35v42m76-42v42M11 78h22m54 0h22"/>
+        <path fill="#ffad32" d="M15 28v-9a7 7 0 0 1 14 0v9zm76 0v-9a7 7 0 0 1 14 0v9z"/>
+        <rect x="5" y="27" width="110" height="30" rx="4" fill="url(#stripes)"/>
+      </g>
+      <g fill="#202321"><circle cx="14" cy="42" r="2"/><circle cx="106" cy="42" r="2"/></g>
+    </svg>
+    <p class="name">Gangfeng Hu</p>
+    <h1>Under Construction</h1>
+    <p class="note">Thanks for stopping by. I’ll be back with an updated site.</p>
+  </main>
+</body>
+</html>
