@@ -10,9 +10,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://45.32.93.88:8443; object-src 'none'; base-uri 'none'; form-action 'self'">
   <link rel="icon" href="data:,">
   <title>BME BP 设备预约</title>
-  <link rel="stylesheet" href="./style.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=7">
   <script defer src="./positions.js"></script>
-  <script defer src="./app.js?v=6"></script>
+  <script defer src="./app.js?v=7"></script>
 </head>
 <body>
   <header class="top">
@@ -37,6 +37,11 @@
         <label id="applicant-label" for="applicant-toggle">申请人</label>
         <button id="applicant-toggle" type="button" aria-labelledby="applicant-label applicant-summary" aria-expanded="false" aria-controls="applicant-list"><span id="applicant-summary">全部申请人</span></button>
         <div id="applicant-list" role="group" aria-label="按申请人筛选" hidden></div>
+      </div>
+      <div id="montages">
+        <label id="montage-label" for="montage-toggle">电极排布</label>
+        <button id="montage-toggle" type="button" aria-labelledby="montage-label montage-summary" aria-expanded="false" aria-controls="montage-list"><span id="montage-summary">全部电极排布</span></button>
+        <div id="montage-list" role="group" aria-label="按电极排布筛选" hidden></div>
       </div>
       <button class="phone-help" data-act="help">使用帮助</button>
     </aside>

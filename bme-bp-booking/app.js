@@ -158,6 +158,7 @@ async function changeServer(kind,id,value){
  try {
    const updated=await request({kind,action,id,value,revision:oldRevision});
    db=updated;
+   if(kind==='plan')renderSide();
    return true;
  }catch(err){
    errorBox(err.message);
@@ -174,17 +175,43 @@ let fullDay=false;
 let lastScroll=null;
 const entries=()=>db.items;
 const groupNames=()=>Array.from(new Set(db.items.map(e=>e.group))).sort((a,b)=>a.localeCompare(b,'zh-CN'));
-const visible=()=>entries().filter(e=>!hidden.has(e.person));
-let applicants=[];
+const hiddenLayouts=new Set();
+const visible=()=>entries().filter(e=>!hidden.has(e.person)&&!hiddenLayouts.has(layoutKey(e.sites)));
+
 const allPlans=()=>db.plans.filter(p=>usable(p.sites));
 const authorOf=p=>p.author?.trim()||'未署名';
 const planLabel=p=>p.name+' · '+authorOf(p);
 const findEntry=id=>entries().find(r=>r.id===id);
 const findPlan=id=>allPlans().find(r=>r.id===id);
-function paint(person) {
- const c=colors[Math.max(0,applicants.indexOf(person))%colors.length];
- return `--accent:${c[0]};--wash:${c[1]};--ink:${c[2]}`;
+// 按预约保存的实际点位分组，忽略选择顺序、署名和方案名。用全部排期分色，筛选不会改变颜色。
+const layoutKey=sites=>[...new Set(sites)].sort().join(',');
+let layouts=new Map();
+function indexLayouts(){
+ const names=new Map();
+ for(const plan of allPlans()){
+   const key=layoutKey(plan.sites);
+   if(!names.has(key))names.set(key,[]);
+   names.get(key).push(plan.name);
+ }
+ const sets=new Map(entries().map(r=>[layoutKey(r.sites),r.sites]));
+ const used=new Set();
+ layouts=new Map();
+ let custom=0;
+ for(const key of [...sets.keys()].sort()){
+   let seed=0;
+   for(const ch of key)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+   let index=seed%colors.length;
+   if(used.size<colors.length){
+     while(used.has(index))index=(index+1)%colors.length;
+   }else index=used.size;
+   used.add(index);
+   const hue=((index-colors.length)*137.508+60)%360;
+   const [accent,wash,ink]=colors[index]||[`hsl(${hue} 64% 44%)`,`hsl(${hue} 74% 92%)`,`hsl(${hue} 66% 28%)`];
+   const name=names.get(key)?.join(' / ')||`自定义排布 ${++custom}`;
+   layouts.set(key,{name,sites:sets.get(key),style:`--accent:${accent};--wash:${wash};--ink:${ink}`});
+ }
 }
+const paint=sites=>layouts.get(layoutKey(sites))?.style||'';
 function toast(t){
  const el=$('#message'); el.textContent=t; el.classList.add('shown');
  clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('shown'),3200);
@@ -192,46 +219,61 @@ function toast(t){
 function drawer(open){
  document.body.classList.toggle('drawer',open);
  $('[data-act=sidebar]').setAttribute('aria-expanded',open);
- if(!open) expandApplicants(false);
+ if(!open)closeFilters();
 }
-// 下拉菜单保持展开，便于连续勾选。筛选只改变日历、记录和导出，预约校验始终读取完整数据。
-const appList=$('#applicant-list'), appToggle=$('#applicant-toggle');
-function expandApplicants(open) {
- appList.hidden=!open;
- appToggle.setAttribute('aria-expanded',open);
- if(open)appList.scrollIntoView({block:'nearest'});
+// 每个菜单内多选，两组筛选同时生效。冲突检测仍读取完整预约集合。
+function makeFilter(id,label,unit,excluded){
+ const root=$('#'+id+'s'),toggle=$('#'+id+'-toggle'),list=$('#'+id+'-list');
+ let options=[];
+ function expand(open){
+   list.hidden=!open;
+   toggle.setAttribute('aria-expanded',open);
+   if(open)list.scrollIntoView({block:'nearest'});
+ }
+ function summary(){
+   const selected=options.filter(o=>!excluded.has(o.key));
+   const count=selected.length,all=count===options.length;
+   const text=!options.length?'暂无'+label:all?'全部'+label:!count?'未选择'+label:
+      count===1?selected[0].name:`已选择 ${count} ${unit}`;
+   $('#'+id+'-summary').textContent=text;
+   toggle.title=all?text:selected.map(o=>o.name).join('、')||text;
+   toggle.disabled=!options.length;
+   const master=list.querySelector('.all-people input');
+   master.checked=all;master.indeterminate=!all&&count>0;
+ }
+ function render(rows){
+   root.hidden=page==='plans';
+   options=rows;
+   const valid=new Set(rows.map(o=>o.key));
+   for(const k of excluded)if(!valid.has(k))excluded.delete(k);
+   list.innerHTML=`<label class="all-people"><input type="checkbox" id="all-${id}s">全选<small>${rows.length} ${unit}</small></label>
+   <div class="people">${rows.map(o=>{
+     const check=`<input type="checkbox" name="${id}" value="${html(o.key)}" ${excluded.has(o.key)?'':'checked'}>`;
+     if(!o.style)return `<label>${check}<span>${html(o.name)}</span></label>`;
+     return `<div class="layout-row" style="${o.style}"><label>${check}<i class="layout-dot"></i><span>${html(o.name)}</span></label><button data-act="layout-preview" data-key="${html(o.key)}" aria-label="查看${html(o.name)}的电极位置">点位</button></div>`;
+   }).join('')}</div>`;
+   summary();
+ }
+ toggle.onclick=()=>{const open=list.hidden;closeFilters();expand(open);};
+ list.onchange=e=>{
+   if(e.target.id==='all-'+id+'s'){
+     excluded.clear();
+     if(!e.target.checked)for(const o of options)excluded.add(o.key);
+     list.querySelectorAll('input[name]').forEach(c=>c.checked=e.target.checked);
+   }else if(e.target.checked)excluded.delete(e.target.value);
+   else excluded.add(e.target.value);
+   summary();renderMini();
+   if(page==='calendar')calendar();else if(page==='records')renderRows();
+ };
+ return {root,toggle,list,expand,render};
 }
-function applicantSummary(){
- const checked=applicants.filter(person=>!hidden.has(person));
- const all=checked.length===applicants.length;
- const label=!applicants.length?'暂无申请人':all?'全部申请人':!checked.length?'未选择申请人':
-   checked.length===1?checked[0]:'已选择 '+checked.length+' 人';
- $('#applicant-summary').textContent=label;
- appToggle.title=all?label:checked.join('、')||label;
- appToggle.disabled=!applicants.length;
- const master=$('#all-applicants');
- master.checked=all; master.indeterminate=!all&&checked.length>0;
-}
-function renderApplicants(){
- $('#applicants').hidden=page==='plans';
- applicants=[...new Set(entries().map(r=>r.person))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
- hidden=new Set(applicants.filter(p=>hidden.has(p)));
- appList.innerHTML=`<label class="all-people"><input id="all-applicants" type="checkbox">全选<small>${applicants.length} 人</small></label>
- <div class="people">${applicants.map(p=>`<label style="${paint(p)}"><input type="checkbox" name="applicant" value="${html(p)}" ${hidden.has(p)?'':'checked'}><span>${html(p)}</span></label>`).join('')}</div>`;
- applicantSummary();
-}
-appToggle.onclick=()=>expandApplicants(appList.hidden);
-appList.onchange=e=>{
- if(e.target.id==='all-applicants'){
-  hidden=e.target.checked ? new Set() : new Set(applicants);
-  appList.querySelectorAll('[name=applicant]').forEach(c=>c.checked=e.target.checked);
- }else if(e.target.checked)hidden.delete(e.target.value);
- else hidden.add(e.target.value);
- applicantSummary();renderMini();
- if(page==='calendar')calendar();else if(page==='records')renderRows();
-};
-document.addEventListener('click',e=>{if(!e.target.closest('#applicants'))expandApplicants(false);},true);
-document.addEventListener('focusin',e=>{if(!e.target.closest('#applicants'))expandApplicants(false);});
+const byPerson=makeFilter('applicant','申请人','人',hidden);
+const byLayout=makeFilter('montage','电极排布','种',hiddenLayouts);
+const filters=[byPerson,byLayout];
+function closeFilters(){for(const f of filters)f.expand(false);}
+for(const event of ['click','focusin'])document.addEventListener(event,e=>{
+ for(const f of filters)if(!f.root.contains(e.target))f.expand(false);
+},true);
 
 function renderMini(){
  const start=monday(first(miniDate));
@@ -246,8 +288,10 @@ function renderMini(){
  <div class="smallcal">${[...wnames].map(n=>`<span>${n}</span>`).join('')}${days}</div>`;
 }
 function renderSide(){
+ indexLayouts();
+ byPerson.render([...new Set(entries().map(r=>r.person))].sort((a,b)=>a.localeCompare(b,'zh-CN')).map(name=>({key:name,name})));
+ byLayout.render([...layouts].map(([key,o])=>({key,...o})));
  renderMini();
- renderApplicants();
 }
 function show(opts={}){
  cancelDrag();
@@ -298,7 +342,7 @@ function monthGrid(items) {
  const a=items.filter(r=>r.date===d);
  return `<div class="mcell ${month(d)!==month(active)?'outside':''} ${d===now().date?'today':''}" data-act="day" data-key="${d}">
  <button class="daynum" data-act="day" data-key="${d}" aria-label="${fullDate(d)}">${numDay(d)}</button>
- ${a.slice(0,3).map(r=>`<button style="${paint(r.person)}" class="month-event" title="${html(r.person)} · ${time(r.start)}–${time(r.end)}" data-act="details" data-key="${r.id}"><time>${time(r.start)}</time> <b>${html(r.person)}</b></button>`).join('')}
+ ${a.slice(0,3).map(r=>`<button style="${paint(r.sites)}" class="month-event" title="${html(r.person)} · ${time(r.start)}–${time(r.end)}" data-act="details" data-key="${r.id}"><time>${time(r.start)}</time> <b>${html(r.person)}</b></button>`).join('')}
  ${small.matches?`<button class="more-day" data-act="day" data-key="${d}" data-count="${a.length}" hidden></button>`:a.length>3?`<span>+${a.length-3}</span>`:''}</div>`;
  }).join('')}</div></div>`;
 }
@@ -357,10 +401,10 @@ function eventCard(r,from,to){
  const len=r.end-r.start;
  const label=`${r.title}，${time(r.start)} 至 ${time(r.end)}，${r.person}，${r.group}`;
  if(small.matches){
-   return `<button class="entry" data-act="details" data-key="${r.id}" aria-label="${html(label)}" title="${html(label)}" style="${paint(r.person)};top:calc(${(r.start-from)/(to-from)*100}% + 1px);height:calc(${len/(to-from)*100}% - 2px)">
+   return `<button class="entry" data-act="details" data-key="${r.id}" aria-label="${html(label)}" title="${html(label)}" style="${paint(r.sites)};top:calc(${(r.start-from)/(to-from)*100}% + 1px);height:calc(${len/(to-from)*100}% - 2px)">
    <span>${html(r.person)}</span><small>${time(r.start)}${view==='day'?'–'+time(r.end):''}</small><strong>${html(r.title)}</strong></button>`;
  }
- return `<button class="entry ${len<85?'short':''} ${len<55?'tiny':''}" data-act="details" data-key="${r.id}" aria-label="${html(label)}" title="${html(label)}" style="${paint(r.person)};top:calc(${r.start/1440*100}% + 2px);height:calc(${len/1440*100}% - 4px)">
+ return `<button class="entry ${len<85?'short':''} ${len<55?'tiny':''}" data-act="details" data-key="${r.id}" aria-label="${html(label)}" title="${html(label)}" style="${paint(r.sites)};top:calc(${r.start/1440*100}% + 2px);height:calc(${len/1440*100}% - 4px)">
  <strong>${html(r.title)}</strong><small>${time(r.start)} – ${time(r.end)}</small><span><em>${html(r.person)}</em></span></button>`;
 }
 function clockLine(){
@@ -394,7 +438,7 @@ function ask(title,text,yes,cb) {
 function help(){
  const dlg=modal('使用帮助',`<div class="instructions">
  <b>共享范围</b><p>持有链接的人可查看排期、申请人、课题组和实验内容。请勿填写受试者身份、联系方式或其他敏感信息。</p>
- <b>查看排期</b><p>时间均为北京时间。手机周历默认显示 08:00–22:00，有早晚预约会自动扩展。点「全天」可切换 24 小时，点日期可查看当天安排。点「筛选」可选择申请人。</p>
+ <b>查看排期</b><p>时间均为北京时间。手机周历默认显示 08:00–22:00，有早晚预约会自动扩展。点「全天」可切换 24 小时，点日期可查看当天安排。日历按电极位置组合配色，点选顺序不影响颜色。可同时筛选申请人和电极排布，点「点位」查看排布。</p>
  <b>滑动选时</b><p>在日视图或周视图的空白处上下拖动，手机上请先长按。以 15 分钟为一步，松手后填入表单。也可以点击空白时段快速预约。</p>
  <b>调整时间</b><p>拖动时间条两端修改起止时间，拖动中间可以整体移动。可直接输入精确时间，结束时间 00:00 表示当天午夜。</p>
  <b>设备交接</b><p>与前后预约相隔 30 分钟以内时，会提醒你确认交接时间。重叠时请重新选时。</p>
@@ -801,7 +845,7 @@ function booking({date=active,at,range,record,sites=[]}={}) {
    if(!usable(r.sites)){err.textContent=`请选择 ${channelCount} 个电极位置。`;err.hidden=false;$('#pick').focus();return;}
    if(notify(true))return;
    if(!await changeServer('item',r.id,r))return;
-   hidden.delete(r.person);
+   hidden.delete(r.person);hiddenLayouts.delete(layoutKey(r.sites));
    dlg.close();
    if(view==='month')view=small.matches?'day':'week';
    go(r.date,{focus:r.start});
@@ -816,9 +860,9 @@ function updatePick(){
 }
 function details(id){
  const r=findEntry(id);if(!r)return;
- const dlg=modal('预约详情',`<div class="summary" style="${paint(r.person)}">
+ const dlg=modal('预约详情',`<div class="summary" style="${paint(r.sites)}">
  <span class="pill">${html(r.group)}</span>
- <h3>${html(r.title)}</h3>
+ <h3>${html(r.title)}</h3><div class="layout-caption"><i class="layout-dot"></i>${html(layouts.get(layoutKey(r.sites))?.name)}</div>
  <p>${fullDate(r.date)}　${time(r.start)} – ${time(r.end)}</p>
  <p>申请人　${html(r.person)}</p>
  ${r.content?`<div class="description">${html(r.content)}</div>`:''}
@@ -960,7 +1004,7 @@ function rows(){
 function renderRows(){
  const list=rows();
  $('#results').innerHTML=`<p class="count">共 ${list.length} 条预约</p>${list.length?`<div class="table"><div class="row thead"><span>日期与时间</span><span>实验名称</span><span>申请人</span><span>课题组</span></div>
- ${list.map(r=>`<button class="row" data-act="details" data-key="${r.id}" style="${paint(r.person)}">
+ ${list.map(r=>`<button class="row" data-act="details" data-key="${r.id}" style="${paint(r.sites)}">
  <span>${r.date}<small>${time(r.start)} – ${time(r.end)}</small></span>
  <strong>${html(r.title)}</strong><span>${html(r.person)}</span><span class="pill">${html(r.group)}</span></button>`).join('')}</div>`:'<div class="empty">没有符合当前筛选条件的记录</div>'}`;
  $('[data-act=download]').disabled=!list.length;
@@ -1017,6 +1061,7 @@ document.addEventListener('click',async ev=>{
  case 'remove':ask('取消这条预约？',`将移除「${findEntry(k).title}」，释放该时段。`,'确认取消',async ()=>{
   if(await changeServer('item',k)){dlg.close();show();toast('预约已取消');}
  });break;
+ case 'layout-preview':{const o=layouts.get(k);if(o)choose({mode:'inspect',sites:o.sites});break;}
  case 'inspect':choose({mode:'inspect',sites:findEntry(k).sites});break;
  case 'zoom':{
    const area=dlg.querySelector('.map-scroll'); area.classList.toggle('zoomed');
@@ -1056,7 +1101,8 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
-   if(!appList.hidden){expandApplicants(false);appToggle.focus();}
+   const filter=filters.find(f=>!f.list.hidden);
+   if(filter){closeFilters();filter.toggle.focus();}
    else drawer(false);
  }
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.live .point')){
