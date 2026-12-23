@@ -325,7 +325,9 @@ nav{margin-left:clamp(38px,5.1vw,114px)}
  .day-head b{font-size:16px;width:29px;height:29px;line-height:29px}
  .entry{padding-inline:14px}
  .week .entry{padding-inline:6px}
- .month-event{height:8px;font-size:0;line-height:0;width:75%;margin:5px auto 0;background:var(--accent);border-radius:3px}
+ .month-event{padding:3px 1px;font-size:clamp(10px,2.9vw,12px);line-height:1.25;width:calc(100% - 3px);margin:3px auto 0;text-align:center;border-radius:4px}
+ .month-event time,.month-event b{display:block;overflow:hidden;text-overflow:ellipsis}
+ .month-event time{font-size:10px}
  .months{grid-template-rows:repeat(var(--weeks),minmax(79px,1fr));min-height:calc(100% - 41px)}
  .mcell{padding:6px 0;text-align:center}
  .weeknames{height:41px;font-size:13px}

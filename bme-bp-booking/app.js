@@ -293,7 +293,7 @@ function monthGrid(items) {
  const a=items.filter(r=>r.date===d);
  return `<div class="mcell ${month(d)!==month(active)?'outside':''} ${d===now().date?'today':''}" data-act="day" data-key="${d}">
  <button class="daynum" data-act="day" data-key="${d}" aria-label="${fullDate(d)}">${numDay(d)}</button>
- ${a.slice(0,3).map(r=>`<button style="${paint(r.person)}" class="month-event" title="${html(r.title)}" data-act="details" data-key="${r.id}">${time(r.start)} <b>${html(r.title)}</b></button>`).join('')}
+ ${a.slice(0,3).map(r=>`<button style="${paint(r.person)}" class="month-event" title="${html(r.person)} · ${time(r.start)}–${time(r.end)}" data-act="details" data-key="${r.id}"><time>${time(r.start)}</time> <b>${html(r.person)}</b></button>`).join('')}
  ${a.length>3?`<span>+${a.length-3}</span>`:''}</div>`;
  }).join('')}</div></div>`;
 }
