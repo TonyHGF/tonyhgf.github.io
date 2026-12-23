@@ -289,7 +289,7 @@ nav{margin-left:clamp(38px,5.1vw,114px)}
  .chooser{grid-template-columns:minmax(0,1fr) 289px}
  .diagram{padding:15px}
 }
-@media(max-width:930px){
+@media(max-width:930px),(max-width:960px) and (max-height:520px) and (pointer:coarse){
  :root{--top:74px}
  .mobile-only{display:inline-flex!important;flex:none;border:1px solid #d6e1f3;color:var(--blue);padding:6px 8px;border-radius:7px;font-size:13px}
  .identity{gap:8px}
@@ -301,97 +301,8 @@ nav{margin-left:clamp(38px,5.1vw,114px)}
  .floating{display:inline-flex!important;position:fixed;right:20px;bottom:22px;border-radius:24px;box-shadow:0 4px 16px #2455dc40;z-index:4}
  .week .timeline{min-width:888px}
 }
-@media(max-width:760px){
- :root{--top:74px;--hour:61px;--headers:51px;--pad:16px;--time:59px;--bottom:calc(58px + env(safe-area-inset-bottom))}
- .top{padding-right:8px}.help{padding:6px;font-size:12px}
- nav{position:fixed;bottom:0;inset-inline:0;height:var(--bottom);padding-bottom:env(safe-area-inset-bottom);background:#fff;margin:0;border-top:1px solid var(--line);gap:0}
- nav button{flex:1;font-size:14px;white-space:nowrap}
- nav button[data-key="plans"]{flex:1.25}
- nav button[aria-current]:after{top:0;bottom:auto;inset-inline:24%;height:2px}
- .identity{padding-left:12px;gap:7px}
- .identity h1{font-size:16px}.identity h1:lang(en){font-size:15px}
- .identity span{font-size:10px}
- .work{height:calc(100% - var(--top) - var(--bottom))}
- .floating{bottom:calc(var(--bottom) + 15px);right:15px;height:42px;font-size:13px;padding-inline:16px}
- #message{bottom:calc(var(--bottom) + 68px)}
- .bar{min-height:63px;gap:5px}
- .bar-start{gap:7px}
- .bar .btn{padding:0 10px;height:32px}
- h2{font-size:17px}
- .turn{gap:0}
- .turn .icon{width:26px}
- .todaybtn{margin:0;font-size:12px!important}
- .seg{padding:3px}
- .seg button{min-width:31px;height:27px;font-size:12px}
- .day .day-head{flex-direction:row;gap:9px}
- .day-head b{font-size:16px;width:29px;height:29px;line-height:29px}
- .entry{padding-inline:14px}
- .week .entry{padding-inline:6px}
- .month-event{display:block;padding:3px 2px;font-size:clamp(10px,2.9vw,12px);line-height:1.25;width:calc(100% - 3px);margin:3px auto 0;text-align:left;border-radius:4px}
- .month-event time,.month-event b{display:block;overflow:hidden;text-overflow:ellipsis}
- .month-event time{font-size:10px}
- .months{grid-template-rows:repeat(var(--weeks),minmax(79px,1fr));min-height:calc(100% - 41px)}
- .mcell{padding:6px 0;text-align:center}
- .weeknames{height:41px;font-size:13px}
- .other{padding-bottom:84px}
- .plans{grid-template-columns:repeat(auto-fit,minmax(246px,1fr))}
- .searchrow{gap:6px}
- .searchrow input{font-size:13px;height:38px}
- .thead{display:none}
- button.row{display:flex;flex-wrap:wrap;padding:12px 13px;gap:6px 10px;border-top:0;border-bottom:1px solid var(--line);font-size:12px;color:var(--sub)}
- button.row strong{order:-1;width:100%;font-size:14px;color:var(--navy)}
- button.row small{display:inline;margin-left:5px}
- button.row>span:first-child{width:100%}
- .row:last-child{border:0}
- dialog{border-radius:14px;max-height:94dvh}
- .modal-head,footer{padding:13px 16px;gap:8px}
- .modal-head h2{font-size:16px}
- .modal-body{padding:15px 16px}
- footer .btn,footer .primary,footer .danger{height:38px;font-size:13px;padding:0 11px}
- footer .push{font-size:11px}
- .picker footer .push{font-size:13px}
- .detail footer .danger{padding:0;font-size:13px}
- #booking{gap:14px}
- .field{font-size:13px;gap:6px}
- .field input,.field textarea,.field select{font-size:14px}
- .field input{padding:0 8px}
- .pair,.triple{gap:10px}
- .triple{grid-template-columns:1fr 1fr}
- .triple label:first-child{grid-column:1/3}
- input[type=date],input[type=time]{appearance:none}
- .info-montage{gap:14px}
- .chooser{display:flex;flex-direction:column}
- .diagram{padding:10px}
- .diagram .note{font-size:11px}
- .diagram-top{padding:0 4px}
- .map-scroll{width:min(100%,47dvh);margin:3px auto 6px}
- .controls{padding:12px 16px;gap:11px;border:0;border-top:1px solid var(--line)}
- .controls select{height:39px;padding:0 5px;font-size:13px}
- #chips{max-height:57px}
- .progress{margin:7px 0 10px}
- .picker{max-height:96dvh}
-}
-@media(max-width:390px){
- .bar-start{gap:3px}
- .bar-start h2{font-size:15px}
- .bar .btn{padding:0 7px}
- .turn .icon{width:22px}
- .seg button{min-width:27px}
- footer small.push{display:none}
-}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:930px){.timeline{padding-bottom:76px}}
-
-@media(max-width:360px){
- .calendar .bar{padding-inline:10px}
- .bar-start h2{font-size:14px}
- .bar-start{gap:2px}
- .identity h1:lang(en){font-size:13.5px}
- .identity{padding-left:8px;gap:6px}
- .identity span{font-size:9.5px}
- .mobile-only{padding:5px 6px}
- .help{padding:5px 3px}
-}
 
 /* 日历拖选 */
 .selection-help,.touch-help{font-size:12px;color:#6e7e97}
@@ -450,13 +361,288 @@ nav{margin-left:clamp(38px,5.1vw,114px)}
  .time-panel{padding:9px 11px}.editor #pick{min-height:44px}
  #booking textarea{height:60px}
 }
-@media(max-width:390px){
- #time-hint{font-size:12px}.time-panel .busy-label{font-size:11px}
- .range-area{padding-inline:14px}
- .ticks{font-size:10px}
-}
-
 .api-error{background:#fff2f1;color:#aa3227;margin:10px 18px;padding:10px 12px;border-radius:6px;font-size:13px}
 .empty #retry{margin-top:14px}
 .loading-bar{height:3px;width:100%;background:linear-gradient(90deg,#fff,#6290f4,#fff);background-size:210% 100%;animation:loading 1.6s ease-in-out infinite}
 @keyframes loading{from{background-position:150% 0}to{background-position:-55% 0}}
+/* 手机上日历与表单以当前可见窗口为准。全天与常用时段共用坐标。 */
+.phone-help,.phone-create,.quick-plan,.chip-toggle,.triple .field span{display:none}
+@media(max-width:760px),(max-width:960px) and (max-height:520px) and (pointer:coarse){
+ nav{position:fixed;bottom:0;inset-inline:0;height:var(--bottom);padding-bottom:env(safe-area-inset-bottom);background:#fff;margin:0;border-top:1px solid var(--line);gap:0}
+ nav button{flex:1;white-space:nowrap}
+ nav button[aria-current]:after{top:0;bottom:auto;inset-inline:24%;height:2px}
+ .work{height:calc(100% - var(--top) - var(--bottom))}
+ h2{font-size:17px}
+ .turn{gap:0}
+ .bar .btn{font-size:13px;height:32px;padding:0 10px}
+ .todaybtn{margin:0}
+ .searchrow input{font-size:16px;height:39px}
+ .searchrow input::placeholder{font-size:13px}
+ .thead{display:none}
+ button.row{display:flex;flex-wrap:wrap;border-top:0;border-bottom:1px solid var(--line);font-size:12px;color:var(--sub)}
+ button.row strong{order:-1;width:100%;font-size:14px;color:var(--navy)}
+ button.row small{display:inline;margin-left:5px}
+ button.row>span:first-child{width:100%}
+ .row:last-child{border:0}
+ .picker .chooser{display:flex;flex-direction:column}
+ .picker .controls{border-left:0;border-top:1px solid var(--line)}
+ .picker .diagram-top{padding:0 4px}
+ .modal-body{padding:15px 16px}
+ footer .btn,footer .primary,footer .danger{font-size:13px;padding:0 11px}
+ .detail footer .danger{padding:0}
+ .info-montage{gap:14px}
+ input[type=date],input[type=time]{appearance:none}
+ :root{
+   --top:calc(60px + env(safe-area-inset-top));--pad:13px;--time:42px;
+   --headers:52px;--bottom:calc(46px + env(safe-area-inset-bottom));
+ }
+ .top{padding:env(safe-area-inset-top) 12px 0;gap:10px}
+ .identity{flex:1;min-width:0;padding:0;gap:3px}
+ .identity>div{min-width:0}
+ .identity h1{font-size:16px;letter-spacing:-.02em}
+ .identity h1:lang(en){font-size:15px}
+ .identity span{font-size:9.5px;line-height:1.23;margin-top:2px}
+ .identity .mobile-only{order:2;margin-left:auto;height:36px;border:0;border-radius:7px;background:#f2f6fc;padding:0 11px;color:#465c7d;font-weight:500}
+ .phone-create{display:inline-flex;height:36px;padding:0 13px;font-size:13px}
+ .help,.new,.floating{display:none!important}
+ .phone-help{display:flex;height:38px;color:var(--blue);margin-top:12px}
+ #message{bottom:calc(var(--bottom) + 10px)}
+ .picker footer .push{font-size:13px}
+ #side{width:min(300px,85vw);padding:8px 20px 14px}
+ #mini{margin-top:6px}
+ #applicants{margin:12px 0;padding-top:14px}
+ .people{max-height:clamp(114px,calc(100dvh - 520px),290px)}
+ .bar{min-height:49px;gap:3px;padding-inline:var(--pad)}
+ .bar-start{gap:5px;min-width:0}
+ .bar-start h2{font-size:16px;white-space:nowrap}
+ .turn .icon{height:36px;width:29px}
+ .todaybtn.btn{font-size:12px;height:32px;padding-inline:9px}
+ .seg{padding:2px;border-radius:8px}
+ .seg button{min-width:34px;height:29px;font-size:13px}
+ nav button{font-size:13px}
+ nav button[data-key=plans]{flex:1.35}
+ /* 手机上把整周放进一个视口。早晚有预约时由 --slots 增加行数。 */
+ #hours{overflow:hidden}
+ #hours .timeline{--hour:calc(100% / var(--slots));min-width:0;height:100%;padding:0}
+ #hours .heads{grid-template-columns:var(--time) repeat(7,minmax(0,1fr));position:relative;align-items:stretch;box-shadow:none}
+ .all-day{align-self:center;justify-self:center;font-size:11px;line-height:1.15;color:#456086;border:1px solid var(--line);border-radius:6px;width:34px;height:29px}
+ .all-day[aria-pressed=true]{background:#e9f0ff;border-color:#ccdafa;color:#245ee4}
+ #hours .day-head{flex-direction:column;gap:1px;font-size:11px}
+ #hours .day-head b{width:26px;height:25px;line-height:25px;font-size:15px}
+ #hours.day .day-head.today:not(.active-date) b{background:#e9f1ff;color:var(--blue)}
+ #hours.day .day-head.active-date b{background:var(--blue);color:white}
+ #hours.day .day-head.active-date{color:var(--blue)}
+ #hours .grid-days{height:calc(100% - var(--headers) - 22px);margin:10px 0 12px;grid-template-rows:minmax(0,1fr)}
+ #hours .day-col{height:100%;box-shadow:0 1px var(--line)}
+ #hours .times{height:100%;position:static;font-size:11px;color:#647895;border:0}
+ #hours .times span{height:var(--hour);line-height:14px;top:-7px;font-family:Arial,sans-serif}
+ #hours .times span:last-child{height:0}
+ #now-line{height:1px;z-index:0}
+ #now-line:before{width:6px;height:6px;left:-3px;top:-2px}
+ /* 卡片按自身可用高度决定显示的行数，详情始终完整。 */
+ #hours .entry{container:slot / size;display:flex;gap:1px;justify-content:center;align-items:stretch;border-left-width:2px;z-index:1}
+ #hours .entry>*{width:auto;overflow:hidden;text-overflow:ellipsis;display:block;margin:0;white-space:nowrap;line-height:1.22}
+ #hours .entry span{font-size:12px;font-weight:650}
+ #hours .entry small{font-size:10px;font-family:Arial,sans-serif}
+ #hours .entry strong{font-size:12px;font-weight:450}
+ #hours.week .entry{inset-inline:1px;padding:0 2px;border-radius:4px}
+ #hours.week .entry strong{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;font-size:11px;line-height:1.25;margin-top:2px}
+ #hours.day .entry{inset-inline:5px 8px;flex-direction:row;align-items:center;padding:0 9px;gap:8px;border-radius:5px}
+ #hours.day .entry small{order:-2;font-size:12px}
+ #hours.day .entry strong{order:-1;font-size:13px;font-weight:600;flex:1}
+ #hours.day .entry span{max-width:30%;font-weight:500}
+ @container slot (height < 58px){#hours.week .entry strong{display:none}}
+ @container slot (height < 29px){#hours.week .entry small{display:none}}
+ @container slot (height < 15px){#hours .entry span,#hours.day .entry small,#hours.day .entry strong{font-size:10px;line-height:11px}}
+ @container slot (height < 9px){#hours .entry>*{visibility:hidden}}
+ .weeknames{height:32px;font-size:12px}
+ .monthbox{display:flex;flex-direction:column;overflow:hidden}
+ .months{min-height:0;flex:1;grid-template-rows:repeat(var(--weeks),minmax(0,1fr))}
+ .mcell{position:relative;padding:2px 0 0;overflow:hidden;text-align:left}
+ .daynum{width:22px;height:21px;font-size:12px;line-height:21px;margin-left:2px}
+ .month-event{display:block;width:calc(100% - 3px);margin:2px auto 0;line-height:13px;font-size:11px;padding:2px 3px;border-radius:4px}
+ .month-event time,.month-event b{display:block;overflow:hidden;text-overflow:ellipsis}
+ .dense-month .month-event{padding-block:1px}
+ .dense-month .month-event time{display:none}
+ .month-event time{font-size:10px}
+ .more-day{position:absolute;top:0;right:0;min-width:19px;height:24px;padding-right:2px;color:#315fc4;font-size:10px;font-weight:600}
+ .other{padding-bottom:14px}
+ .other .bar{min-height:54px}
+ .plans{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+ .plans article{padding:13px 12px 10px;display:grid;grid-template-columns:79px minmax(0,1fr);grid-template-rows:1fr 1fr auto;gap:0 12px;align-items:center;border-radius:11px}
+ .plans .preview{grid-column:1;grid-row:1/3;margin:0;padding:0}
+ .plans .preview svg{width:100%}
+ .plans .plan-title,.plans .plan-author{grid-column:2}
+ .plans .plan-title{align-self:end;flex-wrap:wrap;gap:4px 8px}
+ .plans .plan-author{align-self:start;font-size:12px;margin-top:4px}
+ .plans .plan-title span{font-size:11px}
+ .plans article>div:last-child{grid-column:1/-1;padding-top:10px}
+ .plan-title h3{font-size:15px}
+ .count{margin:10px 0 7px}
+ button.row{padding-block:9px;gap:4px 8px}
+ /* 表单。可见标题、时间条、必填字段和提交按钮不依赖页面缩放。 */
+ dialog{border-radius:15px;width:min(480px,calc(100vw - 18px));max-width:calc(100vw - 18px);max-height:calc(100dvh - 18px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+ dialog.editor,dialog.picker{width:min(515px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+ .modal-head{padding:6px 15px;min-height:46px}
+ .modal-head .icon{width:34px;height:34px}
+ .modal-head h2{font-size:16px}
+ footer{background:#fff;padding:9px 14px;gap:10px}
+ footer .primary,footer .btn{height:38px;min-width:72px;font-size:14px}
+ .editor footer .primary{min-width:118px}
+ .editor .modal-body{padding:12px 14px 10px}
+ .editor .field{gap:5px}
+ .editor #booking{gap:0}
+ .editor .triple{order:-5;grid-template-columns:minmax(0,1.58fr) 1fr 1fr;gap:5px}
+ .editor .triple label.field{position:relative;grid-column:auto;display:flex;align-items:center;justify-content:center;gap:0;height:55px;color:var(--sub);border:1px solid #dee6f1;border-radius:8px;font-size:11px;font-weight:450;background:#f9fbfe}
+ .triple label.field:focus-within{border-color:#6595ff;background:#f1f6ff}
+ .editor .triple span{display:block;color:var(--navy);font-size:16px;font-weight:600;line-height:1.45}
+ .editor .triple .date-label{font-size:14px}
+ .editor .triple input{width:100%;height:100%;position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
+ .triple input::-webkit-calendar-picker-indicator{position:absolute;inset:0;margin:0;width:100%;height:100%}
+ .editor .time-panel{order:-4;background:#fff;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0 10px}
+ .editor .range-area{padding-block:12px 10px}
+ .editor .time-meta{height:18px}
+ .editor #time-hint{font-size:12px;font-weight:500}
+ .editor .busy-label,.editor .ticks{font-size:10.5px}
+ #booking #nearby,#booking #conflict{order:-3;padding:6px 9px;margin:6px 0 1px;font-size:12px;line-height:1.45}
+ .editor .pair{display:contents}
+ .editor #booking>.field,.editor .pair .field{display:grid;grid-template-columns:75px minmax(0,1fr);align-items:center;min-height:47px;border-bottom:1px solid var(--line);font-size:14px;color:#374963;font-weight:500;gap:4px}
+ .editor .field:focus-within{color:var(--blue)}
+ .editor #booking input:not([type=date]):not([type=time]),.editor #booking textarea{padding:6px 2px;border:0;background:white;border-radius:0;color:var(--navy);box-shadow:none;height:40px;min-height:0;resize:none}
+ .editor #booking .info-field{border-bottom:0}
+ .editor #booking .info-field>span small{display:block;margin:0;line-height:1.12;font-size:10.5px}
+ .editor #booking textarea{height:43px;line-height:1.4;padding-top:11px}
+ .editor #booking textarea:focus{height:72px;padding-top:7px}
+ .editor #booking textarea::placeholder{font-size:12px}
+ .editor #booking .site-field{min-height:50px}
+ .site-actions{display:flex;align-items:center;gap:5px;min-width:0}
+ .site-actions #pick{height:37px;min-height:0;min-width:0;gap:3px;padding:0 6px;font-size:13px;border:0;background:#f0f5ff;border-radius:6px;color:var(--blue)}
+ #pick span b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:550}
+ #pick>.scalp,#pick>span small{display:none}
+ #pick em{font-size:12px}
+ #booking .quick-plan{display:block;flex:none;width:92px;font-size:14px;padding-inline:7px 2px;color:var(--blue);height:37px;border-radius:6px;background:#fff}
+ #booking .privacy{font-size:11px;line-height:1.45;margin-top:4px}
+ .editor #form-error{font-size:12px;padding:5px 8px;margin-top:4px}
+ .field input,.field select,.editor #booking input{font-size:16px}
+ .field input::placeholder{font-size:14px}
+ .field small{margin:0}
+ .editor #booking textarea{font-size:16px}
+ /* 选点时方案与点位操作常驻，清单按需展开。 */
+ .picker .modal-body{overscroll-behavior:contain}
+ .picker .diagram{padding:4px 10px 5px}
+ .picker .diagram-top{height:32px;font-size:13px}
+ .picker .diagram .note{font-size:10.5px;margin-top:2px;line-height:1.25}
+ .picker .map-scroll{margin:1px auto;width:min(100%,calc(100dvh - 298px),450px)}
+ .picker[data-mode=plan] .map-scroll{width:min(100%,calc(100dvh - 352px),407px)}
+ .picker .controls,.picker .controls:has(#plan-author){padding:8px 14px 10px;gap:6px;position:relative}
+ .picker #plan-selector{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font-size:13px}
+ .picker .controls select{height:36px;font-size:14px;padding-left:8px}
+ .picker .controls:has(#plan-name){display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+ .picker .controls #plan-selector,.picker .picked,.picker #pick-note{grid-column:1/-1}
+ .picker .controls input{height:35px;padding-inline:7px;font-size:16px}
+ .picker .controls input::placeholder{font-size:13px}
+ .picker .controls .field,.picker .controls:has(#plan-author) .field{font-size:12px;gap:2px}
+ .picker .picked>div:first-child{height:31px;gap:10px}
+ .picker .picked button.link{font-size:13px;height:32px}
+ .picker .progress{margin:2px 0}
+ .picker .chip-toggle{display:inline-flex}
+ .picker:not([data-mode=inspect]):not(.list-open) #chips{display:none}
+ .picker.list-open #chips,.picker[data-mode=inspect] #chips{margin-top:6px;max-height:91px;overflow:auto}
+ .picker.list-open #chips{position:absolute;bottom:calc(100% + 4px);inset-inline:12px;z-index:3;background:#fff;border:1px solid #dfe6f3;box-shadow:0 4px 16px #21396521;border-radius:10px;padding:8px;max-height:156px!important}
+ .picker #pick-note:not(.warn):not(.saved){display:none}
+ .picker #pick-note{font-size:11px;margin:0;line-height:1.3}
+ .picker[data-mode=inspect] .plan-info{display:flex;align-items:baseline;gap:10px}
+ .picker[data-mode=inspect] .plan-author{margin:0}
+ .picker[data-mode=inspect] .map-scroll{width:min(100%,calc(100dvh - 352px),410px)}
+ .picker[data-mode=inspect] .picked>div:first-child{display:none}
+}
+@media(max-width:360px){
+ :root{--top:57px;--pad:9px;--time:37px}
+ .identity h1:lang(en){font-size:13px}
+ .identity span{font-size:9px}
+ .top{gap:5px;padding-inline:9px}
+ .phone-create{padding-inline:9px;font-size:12px;height:34px}
+ .identity .mobile-only{padding-inline:7px;font-size:12px;height:34px}
+ .bar-start{gap:1px}
+ .bar-start h2{font-size:14px}
+ .bar .btn{height:31px;padding-inline:6px}
+ .turn .icon{width:25px}
+ .seg button{min-width:30px}
+ #hours .times{font-size:10px}
+ #hours .day-head b{font-size:14px}
+ #hours.week .entry{padding-inline:1px}
+ #hours.week .entry span{font-size:11px}
+ #hours.week .entry strong{font-size:10.5px}
+ #hours.day .entry small{font-size:11px}
+ #hours.day .entry{padding-inline:5px;gap:5px}
+ nav button{font-size:12px}
+ .editor .modal-body{padding:10px 12px 8px}
+ .editor #booking>.field,.editor .pair .field{grid-template-columns:62px minmax(0,1fr);font-size:13px}
+ .editor .triple .date-label{font-size:12px}
+ #booking .quick-plan{width:84px;font-size:13px}
+ .site-actions #pick{font-size:12px}
+ .picker .picked>div:first-child{gap:5px}
+ .picker .picked button.link{font-size:12px}
+ .picker .controls{padding-inline:10px}
+ .picker footer .btn,.picker footer .primary,.detail footer .btn,.detail footer .primary{font-size:13px;min-width:55px;padding-inline:8px}
+}
+@media(max-width:760px) and (max-height:630px),(max-width:960px) and (max-height:520px) and (pointer:coarse){
+ :root{--headers:43px;--bottom:calc(41px + env(safe-area-inset-bottom))}
+ .editor #booking>.field,.editor .pair .field{min-height:41px}
+ .editor #booking .site-field{min-height:44px}
+ .editor #booking .time-panel{padding-block:5px 6px}
+ .editor .modal-head,.picker .modal-head{min-height:40px;padding-block:2px}
+ .editor footer,.picker footer{padding-block:6px}
+ .editor .triple label.field{height:48px}
+ .editor .modal-body{padding-block:7px}
+ #booking .privacy{margin-top:2px}
+ .editor #booking textarea{height:39px;padding-top:6px}
+ .editor .range-area{padding-block:11px}
+ .picker .map-scroll{width:min(100%,max(225px,calc(100dvh - 273px)))}
+ .picker[data-mode=plan] .map-scroll{width:min(100%,max(218px,calc(100dvh - 333px)))}
+}
+
+/* 横屏手机把时间调整与实验信息并排。 */
+@media(min-width:560px) and (max-width:760px) and (max-height:520px),(min-width:761px) and (max-width:960px) and (max-height:520px) and (pointer:coarse){
+ :root{--top:44px;--bottom:0px;--headers:32px;--pad:10px}
+ .top{gap:10px}
+ .identity span{display:none}
+ .identity h1,.identity h1:lang(en){font-size:14px}
+ .identity{gap:5px}
+ .identity .mobile-only,.phone-create{height:31px;font-size:12px;padding:0 8px}
+ nav{position:static;height:100%;gap:9px;border:0;padding:0}
+ nav button{font-size:12px}
+ nav button[aria-current]:after{bottom:0;top:auto;inset-inline:0}
+ .bar{min-height:40px}
+ #hours .day-head{flex-direction:row;gap:5px}
+ #hours .day-head b{font-size:13px;height:23px;width:23px;line-height:23px}
+ #hours .times span:nth-child(even):not(:last-child){visibility:hidden}
+ .weeknames{height:23px}
+ .month-event{padding-block:1px}
+ .dense-month .month-event{display:flex}
+ .dense-month .month-event time{display:inline}
+ .editor .modal-body{padding-block:6px}
+ dialog.editor,dialog.picker{width:min(96vw,780px)}
+ .editor #booking{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);column-gap:14px;align-content:start}
+ .editor #booking>.field,.editor .pair .field{grid-column:2;min-height:38px;grid-template-columns:62px minmax(0,1fr);font-size:12px}
+ .editor #booking .site-field{min-height:40px}
+ .editor #booking input:not([type=date]):not([type=time]){height:35px}
+ #booking .triple{grid-column:1;grid-row:1/3;align-self:center}
+ .editor .triple .date-label{font-size:12px}
+ #booking .time-panel{grid-column:1;grid-row:3/5;align-self:start}
+ #booking #nearby,#booking #conflict{grid-column:1;grid-row:5/7;margin:0;padding:4px;font-size:11px}
+ #booking .privacy{grid-column:1/-1;font-size:10px}
+ .editor #booking textarea{height:38px}
+ .editor #form-error{grid-column:1/-1}
+ .editor .triple label.field{height:50px}
+ .editor #pick,#booking .quick-plan{font-size:12px;height:32px}
+ #booking .quick-plan{width:81px}
+ .picker .chooser{display:grid;grid-template-columns:1fr 1fr}
+ .picker .diagram{padding:2px 5px}
+ .picker .diagram-top{height:26px}
+ .picker .diagram .note{font-size:10px}
+ .picker .chooser .map-scroll{width:min(100%,max(160px,calc(100dvh - 168px)))}
+ .picker .controls,.picker .controls:has(#plan-author){display:flex;justify-content:center;border-top:none;border-left:1px solid var(--line);gap:4px;padding:5px 10px}
+ .picker.list-open #chips{bottom:10px;inset-inline:auto calc(100% + 4px);width:95%}
+}
+.keyboard-up dialog[open]{position:fixed;top:calc(var(--visible-top) + 5px);bottom:auto;margin:0 auto;max-height:calc(var(--visible-height) - 10px)}

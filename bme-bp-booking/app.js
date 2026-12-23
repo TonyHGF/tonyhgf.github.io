@@ -73,7 +73,7 @@ let db={revision:-1,items:[],plans:[],mine:[]};
 let writing=false,reading=false;
 const mine=id=>db.mine.includes(id);
 function setAccess(enabled){
- for(const el of $$('.work,nav,.floating'))el.inert=!enabled;
+ for(const el of $$('.work,nav,.floating,.phone-create'))el.inert=!enabled;
 }
 function errorBox(message){
  const dlg=$('dialog[open]:last-of-type');
@@ -168,8 +168,9 @@ async function changeServer(kind,id,value){
  }
 }
 
-const small = matchMedia('(max-width: 760px)');
-let active=now().date, miniDate=active, page='calendar', view=small.matches?'day':'week', hidden=new Set(), search='';
+const small = matchMedia('(max-width:760px), (max-width:960px) and (max-height:520px) and (pointer:coarse)');
+let active=now().date, miniDate=active, page='calendar', view='week', hidden=new Set(), search='';
+let fullDay=false;
 let lastScroll=null;
 const entries=()=>db.items;
 const groupNames=()=>Array.from(new Set(db.items.map(e=>e.group))).sort((a,b)=>a.localeCompare(b,'zh-CN'));
@@ -262,7 +263,7 @@ function calendar({focus,reset=false}={}){
  const old=$('#hours');
  if(old) lastScroll=old.scrollTop;
  const displays={day:'日',week:'周',month:'月'};
- const title=view==='day'?ym(active)+numDay(active)+'日':view==='month'?ym(active):weekTitle(active);
+ const title=small.matches?ym(active):view==='day'?ym(active)+numDay(active)+'日':view==='month'?ym(active):weekTitle(active);
  const bar=`<div class="bar"><div class="bar-start"><h2>${title}</h2>
    <div class="turn">${iconButton('left','turn','上一个'+displays[view],'-1')}${iconButton('right','turn','下一个'+displays[view],'1')}</div>
    <button class="btn todaybtn" data-act="today">今天</button></div>
@@ -272,12 +273,16 @@ function calendar({focus,reset=false}={}){
  const items=visible();
  $('#main').className='calendar';
  $('#main').innerHTML=bar+(view==='month'?monthGrid(items):agenda(items));
- if(view!=='month'){
+ if(view==='month'){
+   if(small.matches)fitMonth();
+ }else{
    const grid=$('#hours');
-   const unit=parseFloat(getComputedStyle(grid).getPropertyValue('--hour'));
-   const top=focus!=null?Math.max(0,(focus/60-.65)*unit):7.65*unit;
-   grid.scrollTop=reset||lastScroll==null||focus!=null?top:lastScroll;
-   if(view==='week' && grid.scrollWidth>grid.clientWidth) grid.scrollLeft=(grid.scrollWidth-60)/7*Math.max(0,dow(active)-1);
+   if(!small.matches){
+     const unit=parseFloat(getComputedStyle(grid).getPropertyValue('--hour'));
+     const top=focus!=null?Math.max(0,(focus/60-.65)*unit):7.65*unit;
+     grid.scrollTop=reset||lastScroll==null||focus!=null?top:lastScroll;
+     if(view==='week' && grid.scrollWidth>grid.clientWidth) grid.scrollLeft=(grid.scrollWidth-60)/7*Math.max(0,dow(active)-1);
+   }
    clockLine();
    attachGridDrag(grid);
  }
@@ -294,31 +299,75 @@ function monthGrid(items) {
  return `<div class="mcell ${month(d)!==month(active)?'outside':''} ${d===now().date?'today':''}" data-act="day" data-key="${d}">
  <button class="daynum" data-act="day" data-key="${d}" aria-label="${fullDate(d)}">${numDay(d)}</button>
  ${a.slice(0,3).map(r=>`<button style="${paint(r.person)}" class="month-event" title="${html(r.person)} · ${time(r.start)}–${time(r.end)}" data-act="details" data-key="${r.id}"><time>${time(r.start)}</time> <b>${html(r.person)}</b></button>`).join('')}
- ${a.length>3?`<span>+${a.length-3}</span>`:''}</div>`;
+ ${small.matches?`<button class="more-day" data-act="day" data-key="${d}" data-count="${a.length}" hidden></button>`:a.length>3?`<span>+${a.length-3}</span>`:''}</div>`;
  }).join('')}</div></div>`;
+}
+// 月历按实际格高决定可放几条。额外预约从日期或 +N 进入日视图。
+function fitMonth(){
+ const cell=$('.mcell');
+ if(!cell)return;
+ const compact=cell.clientHeight<55;
+ $('.months').classList.toggle('dense-month',compact);
+ const limit=Math.max(1,Math.min(3,Math.floor((cell.clientHeight-26)/(compact?17:32))));
+ for(const more of $$('.more-day')){
+   const extra=Number(more.dataset.count)-limit;
+   more.hidden=extra<=0;
+   more.textContent=extra>0?'+'+extra:'';
+   more.setAttribute('aria-label',fullDate(more.dataset.key)+'，查看全部预约');
+   more.parentElement.querySelectorAll('.month-event').forEach((b,i)=>b.hidden=i>=limit);
+ }
+}
+if('ResizeObserver' in window){
+ const monthLayout=new ResizeObserver(()=>{if(small.matches && page==='calendar' && view==='month')fitMonth();});
+ monthLayout.observe($('#main'));
+}
+// 日、周共用同一个分钟坐标系。常用窗口自动容纳清早和深夜的预约，点「全天」可选 00:00 至 24:00。
+function windowFor(days,items){
+ if(!small.matches || fullDay)return {from:0,to:1440};
+ let from=480,to=1320;
+ for(const e of items){
+   if(!days.includes(e.date))continue;
+   from=Math.min(from,Math.floor(e.start/60)*60);
+   to=Math.max(to,Math.ceil(e.end/60)*60);
+ }
+ return {from,to};
+}
+function minutesAt(col,y){
+ const box=col.getBoundingClientRect();
+ const from=+col.dataset.from,to=+col.dataset.to;
+ return from+clamp((y-box.top)/box.height,0,1)*(to-from);
 }
 function agenda(items){
  const days=view==='week'?span(monday(active),7):[active];
  const today=now().date;
- const dayHeads=days.map(d=>`<button data-act="day" data-key="${d}" class="day-head ${d===today?'today':''}"><span>周${wnames[dow(d)]}</span><b>${numDay(d)}</b></button>`).join('');
- const labels=Array.from({length:24},(_,i)=>`<span>${i?time(i*60):''}</span>`).join('');
- const cols=days.map(d=>`<div class="day-col ${dow(d)>4?'weekend':''} ${d===today?'today':''}" data-date="${d}">
- ${items.filter(e=>e.date===d).map(eventCard).join('')}
+ const {from,to}=windowFor(days,items),hours=(to-from)/60;
+ const dates=small.matches?span(monday(active),7):days;
+ const dayHeads=dates.map(d=>`<button data-act="day" data-key="${d}" aria-label="${fullDate(d)}" class="day-head ${d===today?'today':''} ${d===active?'active-date':''}"><span>${small.matches?'':'周'}${wnames[dow(d)]}</span><b>${small.matches && numDay(d)===1?month(d)+'/1':numDay(d)}</b></button>`).join('');
+ const labels=Array.from({length:hours+(small.matches?1:0)},(_,i)=>`<span>${i||small.matches?time(from+i*60):''}</span>`).join('');
+ const cols=days.map(d=>`<div class="day-col ${dow(d)>4?'weekend':''} ${d===today?'today':''}" data-date="${d}" data-from="${from}" data-to="${to}">
+ ${items.filter(e=>e.date===d).map(r=>eventCard(r,from,to)).join('')}
  ${d===today?'<div id="now-line"></div>':''}</div>`).join('');
- return `<div id="hours" class="${view}"><div class="timeline" style="--count:${days.length}">
-   <div class="heads"><span class="zone">GMT+8</span>${dayHeads}${view==='day'?'<span class="touch-help">长按滑动选时</span>':''}</div>
+ const corner=small.matches?`<button class="all-day" data-act="hours" aria-label="显示全天" aria-pressed="${fullDay}">全天</button>`:'<span class="zone">GMT+8</span>';
+ return `<div id="hours" class="${view}"><div class="timeline" style="--count:${days.length};--slots:${hours}">
+   <div class="heads">${corner}${dayHeads}${view==='day'&&!small.matches?'<span class="touch-help">长按滑动选时</span>':''}</div>
    <div class="grid-days"><div class="times">${labels}</div>${cols}</div>
  </div></div>`;
 }
-function eventCard(r){
+function eventCard(r,from,to){
  const len=r.end-r.start;
  const label=`${r.title}，${time(r.start)} 至 ${time(r.end)}，${r.person}，${r.group}`;
+ if(small.matches){
+   return `<button class="entry" data-act="details" data-key="${r.id}" aria-label="${html(label)}" title="${html(label)}" style="${paint(r.person)};top:calc(${(r.start-from)/(to-from)*100}% + 1px);height:calc(${len/(to-from)*100}% - 2px)">
+   <span>${html(r.person)}</span><small>${time(r.start)}${view==='day'?'–'+time(r.end):''}</small><strong>${html(r.title)}</strong></button>`;
+ }
  return `<button class="entry ${len<85?'short':''} ${len<55?'tiny':''}" data-act="details" data-key="${r.id}" aria-label="${html(label)}" title="${html(label)}" style="${paint(r.person)};top:calc(${r.start/1440*100}% + 2px);height:calc(${len/1440*100}% - 4px)">
  <strong>${html(r.title)}</strong><small>${time(r.start)} – ${time(r.end)}</small><span><em>${html(r.person)}</em></span></button>`;
 }
 function clockLine(){
  const el=$('#now-line'); if(!el)return;
- const t=now();el.style.top=t.t/1440*100+'%';el.hidden=el.parentNode.dataset.date!==t.date;
+ const t=now(),{date,from,to}=el.parentNode.dataset;
+ el.hidden=date!==t.date || t.t<+from || t.t>=+to;
+ if(!el.hidden)el.style.top=(t.t-from)/(to-from)*100+'%';
 }
 setInterval(clockLine,30000);
 
@@ -328,6 +377,8 @@ function modal(title,body,buttons='',cls='') {
  dlg.className=cls;
  dlg.setAttribute('aria-labelledby',id);
  dlg.innerHTML=`<header class="modal-head"><h2 id="${id}">${title}</h2>${iconButton('x','close','关闭')}</header><div class="modal-body">${body}</div>${buttons?`<footer>${buttons}</footer>`:''}`;
+ // 手机上先展示完整表单，用户点输入框后才调出软键盘。
+ if(small.matches)dlg.querySelectorAll('input[autofocus]').forEach(input=>input.removeAttribute('autofocus'));
  dlg.addEventListener('cancel',e=>{if(writing)e.preventDefault();});
  dlg.addEventListener('close',()=>dlg.remove(),{once:true});
  document.body.appendChild(dlg);
@@ -343,7 +394,7 @@ function ask(title,text,yes,cb) {
 function help(){
  const dlg=modal('使用帮助',`<div class="instructions">
  <b>共享范围</b><p>持有链接的人可查看排期、申请人、课题组和实验内容。请勿填写受试者身份、联系方式或其他敏感信息。</p>
- <b>查看排期</b><p>可按日、周、月查看，时间均为北京时间。点击日期查看当天安排。展开「申请人」可勾选多人，手机端请先点「筛选」。</p>
+ <b>查看排期</b><p>时间均为北京时间。手机周历默认显示 08:00–22:00，有早晚预约会自动扩展。点「全天」可切换 24 小时，点日期可查看当天安排。点「筛选」可选择申请人。</p>
  <b>滑动选时</b><p>在日视图或周视图的空白处上下拖动，手机上请先长按。以 15 分钟为一步，松手后填入表单。也可以点击空白时段快速预约。</p>
  <b>调整时间</b><p>拖动时间条两端修改起止时间，拖动中间可以整体移动。可直接输入精确时间，结束时间 00:00 表示当天午夜。</p>
  <b>设备交接</b><p>与前后预约相隔 30 分钟以内时，会提醒你确认交接时间。重叠时请重新选时。</p>
@@ -391,10 +442,7 @@ function describeSlot(slot,near){
 // 为同一次手势只创建一个预览。鼠标按下即拖，触屏短划保持原生滚动。
 let cancelDrag=()=>{};
 function attachGridDrag(grid){
- const stepAt=(col,y)=>{
-   const box=col.getBoundingClientRect();
-   return clamp(snap((y-box.top)*1440/box.height),0,1440);
- };
+ const stepAt=(col,y)=>snap(minutesAt(col,y));
  let drag=null, blockClick=false;
  const headers=grid.querySelector('.heads');
  function clean(){
@@ -413,10 +461,11 @@ function attachGridDrag(grid){
  };
  function draw(){
    const d=drag, col=d.col;
+   const from=+col.dataset.from,to=+col.dataset.to;
    const m=stepAt(col,d.y);
    let start=Math.min(d.anchor,m),end=Math.max(d.anchor,m);
    if(start===end){
-     if((d.y<d.y0 && start>0) || end===1440)start-=STEP;
+     if((d.y<d.y0 && start>from) || end===to)start-=STEP;
      else end+=STEP;
    }
    const date=col.dataset.date;
@@ -426,8 +475,8 @@ function attachGridDrag(grid){
      const state=checkSlot({date,start,end},d.entries);
      const style=state.hit?'overlap':state.near.length?'near':'available';
      d.band.dataset.kind=d.tip.dataset.kind=style;
-     d.band.style.top=start/1440*100+'%';
-     d.band.style.height=(end-start)/1440*100+'%';
+     d.band.style.top=(start-from)/(to-from)*100+'%';
+     d.band.style.height=(end-start)/(to-from)*100+'%';
      let note=duration(end-start);
      if(state.hit)note='与已有预约重叠';
      else if(state.near.length===2){
@@ -470,7 +519,7 @@ function attachGridDrag(grid){
    document.body.appendChild(d.tip);
    grid.classList.add('dragging');
    draw();
-   d.frame=requestAnimationFrame(scrollEdge);
+   if(!small.matches)d.frame=requestAnimationFrame(scrollEdge);
  }
  function start(target,point,touch){
    blockClick=false;
@@ -566,6 +615,9 @@ function rangeControl(form,check,notify){
    const valid=r.start<r.end && r.start>=0 && r.end<=1440;
    panel.dataset.kind=status;
    hint.textContent=valid?`${time(r.start)} – ${time(r.end)}　${duration(r.end-r.start)}`:'请调整开始和结束时间';
+   form.querySelector('.date-label').textContent=r.date?`${month(r.date)}月${numDay(r.date)}日 周${wnames[dow(r.date)]}`:'选择日期';
+   form.querySelector('.start-label').textContent=from.value||'--:--';
+   form.querySelector('.end-label').textContent=r.end===1440?'24:00':to.value||'--:--';
    const a=Number.isFinite(r.start)?r.start:0,b=Number.isFinite(r.end)?r.end:1440;
    fill.style.left=left.style.left=percent(a);right.style.left=percent(b);
    fill.style.width=percent(Math.max(0,b-a));
@@ -650,28 +702,45 @@ function booking({date=active,at,range,record,sites=[]}={}) {
  draft={sites:usable(requested)?[...requested]:[]};
  const dlg=modal(record?'编辑预约':'新建预约',`
  <form id="booking">
-   <label class="field">实验名称<input autofocus required name="title" maxlength="45" placeholder="例如，运动想象实验" value="${html(v.title)}"></label>
+   <label class="field title-field">实验名称<input autofocus required name="title" maxlength="45" placeholder="例如，运动想象实验" value="${html(v.title)}"></label>
    <div class="pair">
      <label class="field">申请人<input name="person" maxlength="26" required placeholder="填写姓名" value="${html(v.person)}"></label>
      <label class="field">课题组<input name="group" required maxlength="32" placeholder="填写课题组" list="labs" autocomplete="off" value="${html(v.group)}"></label>
    </div>
    <datalist id="labs">${groupNames().map(g=>`<option value="${html(g)}"></option>`).join('')}</datalist>
    <div class="triple">
-     <label class="field">实验日期<input type="date" name="date" required min="1900-01-01" max="9998-12-31" value="${v.date}"></label>
-     <label class="field">开始时间<input name="start" type="time" required value="${time(v.start)}"></label>
-     <label class="field">结束时间<input name="end" type="time" required value="${time(v.end%1440)}"></label>
+     <label class="field">实验日期<span aria-hidden="true" class="date-label"></span><input type="date" name="date" required min="1900-01-01" max="9998-12-31" value="${v.date}"></label>
+     <label class="field">开始时间<span aria-hidden="true" class="start-label"></span><input name="start" type="time" required value="${time(v.start)}"></label>
+     <label class="field">结束时间<span aria-hidden="true" class="end-label"></span><input name="end" type="time" required value="${time(v.end%1440)}"></label>
    </div>
    ${rangeMarkup}
    <div id="nearby" role="status" hidden></div>
    <div id="conflict" role="alert" hidden></div>
-   <div class="field">电极排布<button type="button" id="pick" data-act="pick"></button></div>
-   <label class="field"><span>实验内容 <small>选填</small></span><textarea name="content" rows="3" maxlength="800" placeholder="简述实验任务，请勿填写受试者信息">${html(v.content)}</textarea></label>
-   <div class="note privacy">预约详情对访问者可见。请用提交时的浏览器修改或取消。</div>
+   <div class="field site-field">电极排布<div class="site-actions">
+    <button type="button" id="pick" data-act="pick"></button>
+    <select class="quick-plan" aria-label="直接套用可复用电极方案" hidden></select>
+   </div></div>
+   <label class="field info-field"><span>实验内容 <small>选填</small></span><textarea name="content" rows="3" maxlength="800" placeholder="简述实验任务，请勿填写受试者信息">${html(v.content)}</textarea></label>
+   <div class="note privacy">预约详情公开，请使用同一浏览器修改或取消。</div>
  <div id="form-error" role="alert" hidden></div>
  </form>`,`${cancel}<button class="primary" type="submit" form="booking">${record?'保存修改':'提交预约'}</button>`,'editor');
  const form=dlg.querySelector('form');
  const conflict=dlg.querySelector('#conflict'),err=dlg.querySelector('#form-error');
  draft.dlg=dlg;
+ const quick=form.querySelector('.quick-plan');
+ fillPlanMenu(quick,'套用方案');
+ quick.onchange=()=>{
+   const chosen=findPlan(quick.value);quick.value='';
+   if(!chosen)return;
+   draft.sites=[...chosen.sites];draft.template=chosen.id;
+   updatePick();err.hidden=true;
+ };
+ for(const input of form.querySelectorAll('.triple input')){
+   input.addEventListener('click',()=>{
+     if(!small.matches || !input.showPicker)return;
+     try{input.showPicker();}catch{/* 保留浏览器原生输入方式 */}
+   });
+ }
  updatePick();
  const nearby=dlg.querySelector('#nearby');
  let acknowledged='',pending=null,cachedDB=null,all;
@@ -740,7 +809,9 @@ function booking({date=active,at,range,record,sites=[]}={}) {
  };
 }
 function updatePick(){
- const sites=draft.sites, preset=allPlans().find(p=>p.sites.length===sites.length && sites.every(n=>p.sites.includes(n)));
+ const sites=draft.sites;
+ const matches=p=>p.sites.length===sites.length && sites.every(n=>p.sites.includes(n));
+ const preset=allPlans().find(p=>p.id===draft.template&&matches(p))||allPlans().find(matches);
  draft.dlg.querySelector('#pick').innerHTML=sites.length?`${mapSvg(sites)}<span><b>${html(preset?.name||'自定义排布')}</b><small>${sites.slice(0,7).join('、')} …</small></span><em>调整</em>`:`<span>选择电极排布</span>`;
 }
 function details(id){
@@ -785,15 +856,16 @@ function choose({mode='book',plan=null,sites=[]}={}) {
  ${mode==='plan'?planFields('plan-name','plan-author',plan?.name,plan?.author):''}
  ${preview && plan?`<div class="plan-info"><b>${html(plan.name)}</b><p class="plan-author">作者　${html(authorOf(plan))}</p></div>`:''}
  ${preview?'':'<label class="field" id="plan-selector" hidden>快速套用方案<select id="presets"></select></label>'}
- <div class="picked"><div><b id="selected"></b>${preview?'':`<button class="link" data-act="undo">撤销</button><button class="link" data-act="clear">清空</button>`}</div>
+ <div class="picked"><div><b id="selected"></b>${preview?'':`<button class="link chip-toggle" aria-expanded="false" aria-controls="chips" data-act="chips">点位清单</button><button class="link" data-act="undo">撤销</button><button class="link" data-act="clear">清空</button>`}</div>
  <div class="progress"><i></i></div><div id="chips"></div></div>
  <div id="pick-note" class="note" role="status"></div></div></div>`,
  preview?'<button class="primary" data-act="close">关闭</button>':`${mode==='book'?`<button class="link push" data-act="save-as">存为方案</button>`:''}${cancel}<button class="primary" data-act="confirm-sites">${mode==='book'?'确认排布':'保存方案'}</button>`,'picker');
  picker.dlg=panel;
+ panel.dataset.mode=mode;
  const select=panel.querySelector('#presets');
  if(select){
    refreshPlanOptions();
-   select.onchange=()=>{const p=findPlan(select.value);if(p)changeSites(p.sites);select.value='';};
+   select.onchange=()=>{const p=findPlan(select.value);if(p){picker.template=p.id;changeSites(p.sites);}select.value='';};
  }
  redrawPoints();
 }
@@ -801,13 +873,20 @@ function planFields(nameId,authorId,name='',author=''){
  return `<label class="field">方案名称<input id="${nameId}" maxlength="30" required value="${html(name)}" placeholder="填写方案名称" autofocus></label>
  <label class="field"><span>作者姓名 <small>选填</small></span><input id="${authorId}" maxlength="26" value="${html(author)}" placeholder="留空显示为未署名" autocomplete="off"></label>`;
 }
-function refreshPlanOptions(){
- const select=$('#presets');
- if(!select)return;
+function fillPlanMenu(select,caption){
  const available=allPlans();
- select.replaceChildren(new Option('选择方案',''),...available.map(p=>new Option(planLabel(p),p.id)));
+ select.replaceChildren(new Option(caption,''),...available.map(p=>new Option(planLabel(p),p.id)));
  select.disabled=available.length===0;
- $('#plan-selector').hidden=select.disabled;
+ select.hidden=select.disabled;
+}
+function refreshPlanOptions(){
+ const quick=$('#booking .quick-plan');
+ if(quick)fillPlanMenu(quick,'套用方案');
+ const select=$('#presets');
+ if(select){
+   fillPlanMenu(select,'选择方案');
+   $('#plan-selector').hidden=select.disabled;
+ }
 }
 function changeSites(next){
  const p=picker;
@@ -834,6 +913,7 @@ function redrawPoints(){
  $('#chips').innerHTML=sites.length?sites.map(n=>mode==='inspect'?`<span>${n}</span>`:`<button data-act="unpick" data-key="${n}" aria-label="取消 ${n}">${n} ×</button>`).join(''):'<small>点击头皮图选择电极，再次点击可取消。</small>';
  const note=$('#pick-note');
  note.classList.remove('warn');
+ note.classList.remove('saved');
  note.textContent='仅保存位置，不指定导线顺序。';
  for(const b of dlg.querySelectorAll('[data-act=confirm-sites],[data-act=save-as]'))b.disabled=!complete;
  if(mode!=='inspect'){
@@ -859,7 +939,8 @@ function saveAs(){
   if(err){d.querySelector('.warn').textContent=err;return;}
   d.close();
   refreshPlanOptions();
-  $('#pick-note').textContent='已保存，可在「可复用电极方案」中查看。';
+  $('#pick-note').textContent='方案已保存。';
+  $('#pick-note').classList.add('saved');
   if(page==='plans')plans();
  };
 }
@@ -907,8 +988,7 @@ document.addEventListener('click',async ev=>{
  if(!el){
    const col=ev.target.closest('.day-col');
    if(col){
-    const bounds=col.getBoundingClientRect();
-    const minute=Math.min(1439,Math.max(0,Math.floor((ev.clientY-bounds.top)/bounds.height*1440)));
+    const minute=Math.min(+col.dataset.to-1,Math.floor(minutesAt(col,ev.clientY)));
     let at=Math.floor(minute/30)*30;
     for(const r of entries())if(r.date===col.dataset.date && r.end<=minute)at=Math.max(at,r.end);
     booking({date:col.dataset.date,at});
@@ -918,13 +998,14 @@ document.addEventListener('click',async ev=>{
  const {act,key:k}=el.dataset,dlg=el.closest('dialog');
  switch(act){
  case 'page':page=k;show();break;
- case 'help':help();break;
+ case 'help':drawer(false);help();break;
  case 'sidebar':drawer(!document.body.classList.contains('drawer'));break;
  case 'hide-side':drawer(false);break;
  case 'turn':go(view==='month'?monthStep(active,+k):stepDay(active,(view==='week'?7:1)*+k));break;
  case 'today':go(now().date,{reset:true});break;
+ case 'hours':fullDay=!fullDay;calendar();break;
  case 'mini':miniDate=monthStep(miniDate,+k);renderSide();break;
- case 'date':go(k);break;
+ case 'date':if(small.matches)view='day';go(k);break;
  case 'day':view='day';go(k);break;
  case 'view':view=k;show();break;
  case 'new':booking({});break;
@@ -943,13 +1024,18 @@ document.addEventListener('click',async ev=>{
    el.textContent=area.classList.contains('zoomed')?'缩小':'放大';break;
  }
  case 'spot':case 'unpick':toggleSpot(k);break;
+ case 'chips':{
+   const open=dlg.classList.toggle('list-open');
+   el.setAttribute('aria-expanded',open);el.textContent=open?'收起清单':'点位清单';
+   break;
+ }
  case 'clear':changeSites([]);break;
  case 'undo':if(picker.past.length){Object.assign(picker,picker.past.pop());redrawPoints();}break;
  case 'save-as':saveAs();break;
  case 'confirm-sites':
    if(!usable(picker.sites))break;
    if(picker.mode==='book'){
-     draft.sites=[...picker.sites];updatePick();$('#form-error').hidden=true;
+     draft.sites=[...picker.sites];draft.template=picker.template||draft.template;updatePick();$('#form-error').hidden=true;
    }else{
      const err=await savePlan($('#plan-name'),$('#plan-author'),picker.plan?.id);
      if(err){$('#pick-note').textContent=err;$('#pick-note').classList.add('warn');return;}
@@ -978,7 +1064,21 @@ document.addEventListener('keydown',e=>{
  }
 });
 // 只在页面可见时同步。写入始终以服务端确认和最新版本为准。
-small.addEventListener('change',e=>{if(e.matches&&view==='week')view='day';if(db.revision>=0)show({reset:true});});
+small.addEventListener('change',()=>{if(db.revision>=0)show({reset:true});});
+// 部分手机浏览器打开输入法后只缩小 visualViewport，弹窗的标题与提交按钮也要留在可见区域。
+function fitKeyboard(){
+ const screen=window.visualViewport;
+ const root=document.documentElement;
+ const visible=screen && small.matches && screen.scale===1 && innerHeight-screen.height>110;
+ root.classList.toggle('keyboard-up',!!visible);
+ if(!visible)return;
+ root.style.setProperty('--visible-top',screen.offsetTop+'px');
+ root.style.setProperty('--visible-height',screen.height+'px');
+ const focused=document.activeElement;
+ if(focused?.closest('dialog .modal-body'))focused.scrollIntoView({block:'nearest'});
+}
+window.visualViewport?.addEventListener('resize',fitKeyboard);
+window.visualViewport?.addEventListener('scroll',fitKeyboard);
 setAccess(false);
 if(location.protocol==='file:'){
  location.replace('https://tonyhgf.github.io/bme-bp-booking/');

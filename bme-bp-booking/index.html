@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
   <meta name="robots" content="noindex, nofollow, noarchive">
@@ -10,9 +10,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://45.32.93.88:8443; object-src 'none'; base-uri 'none'; form-action 'self'">
   <link rel="icon" href="data:,">
   <title>BME BP 设备预约</title>
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
   <script defer src="./positions.js"></script>
-  <script defer src="./app.js?v=4"></script>
+  <script defer src="./app.js?v=6"></script>
 </head>
 <body>
   <header class="top">
@@ -26,6 +26,7 @@
       <button data-act="page" data-key="plans">可复用电极方案</button>
     </nav>
     <button class="help" data-act="help">使用帮助</button>
+    <button class="primary phone-create" data-act="new">新建预约</button>
   </header>
   <div class="work">
     <div id="shade" data-act="hide-side"></div>
@@ -37,6 +38,7 @@
         <button id="applicant-toggle" type="button" aria-labelledby="applicant-label applicant-summary" aria-expanded="false" aria-controls="applicant-list"><span id="applicant-summary">全部申请人</span></button>
         <div id="applicant-list" role="group" aria-label="按申请人筛选" hidden></div>
       </div>
+      <button class="phone-help" data-act="help">使用帮助</button>
     </aside>
     <main id="main" aria-label="设备排期"><div class="loading-bar"></div></main>
   </div>
