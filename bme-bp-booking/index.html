@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://45.32.93.88:8443; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>BME BP 设备预约</title>
+  <link rel="stylesheet" href="./style.css?v=1">
+  <script defer src="./positions.js"></script>
+  <script defer src="./app.js?v=1"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="identity">
+      <button class="mobile-only" data-act="sidebar" aria-label="展开侧栏" aria-controls="side" aria-expanded="false">筛选</button>
+      <div><h1>BME BP 设备预约</h1><span>ShanghaiTech University<em>School of Biomedical Engineering</em></span></div>
+    </div>
+    <nav aria-label="主导航">
+      <button data-act="page" data-key="calendar">预约日历</button>
+      <button data-act="page" data-key="records">预约记录</button>
+      <button data-act="page" data-key="plans">电极方案</button>
+    </nav>
+    <button class="help" data-act="help">使用帮助</button>
+  </header>
+  <div class="work">
+    <div id="shade" data-act="hide-side"></div>
+    <aside id="side" aria-label="预约工具">
+      <button class="primary new" data-act="new">新建预约</button>
+      <div id="mini"></div>
+      <div id="applicants">
+        <label id="applicant-label" for="applicant-toggle">申请人</label>
+        <button id="applicant-toggle" type="button" aria-labelledby="applicant-label applicant-summary" aria-expanded="false" aria-controls="applicant-list"><span id="applicant-summary">全部申请人</span></button>
+        <div id="applicant-list" role="group" aria-label="按申请人筛选" hidden></div>
+      </div>
+    </aside>
+    <main id="main" aria-label="设备排期"><div class="loading-bar"></div></main>
+  </div>
+  <button class="primary floating" data-act="new">新建预约</button>
+  <div id="message" role="status" aria-live="polite"></div>
+  <noscript>请在浏览器中启用 JavaScript 以使用预约日历。</noscript>
+</body>
+</html>
